@@ -479,6 +479,7 @@ Les points 4 à 9 du tableau ci-dessus suivent les propositions indiquées.
 | `/pages/[slug]` (légal) | `pages/pages/[slug].astro` | Statique : terms, privacy-policy, cookie-policy, accessibility |
 | `/account/login`, `/account/register`, `/account` | `pages/account/*.astro` | Démo |
 | `/404` | `pages/404.astro` | Statique |
+| `/styleguide` | `pages/styleguide.astro` | Recette interne du design system (noindex, hors sitemap) |
 
 Chaque route existe en français (sans préfixe) et en anglais (préfixe `/en`) : les pages sont des fichiers minces qui rendent une vue partagée de `src/views/` avec la prop `locale`. Les URLs n'ont pas de slash final (`/en`, `/collections/hijabs`).
 
@@ -552,7 +553,19 @@ Chaque route existe en français (sans préfixe) et en anglais (préfixe `/en`) 
   - [x] Prettier (+ plugins Astro et Tailwind), scripts `format` / `format:check`
   - [x] Vérifications : `astro check` 0 erreur, build OK, rendu `/`, `/en`, 404 contrôlé dans le navigateur, aucune ressource en échec
   - Notes : Astro 7.5 exige Node ≥ 22.23 (machine en 22.20) → Astro 7.3.8 (corrige les failles critiques de la 6.x). `overrides` npm sur `@emnapi/runtime` pour que `astro check` fonctionne (conflit de versions avec Tailwind). 4 alertes `npm audit` modérées restantes (svgo/css-what, outil de build uniquement).
-- [ ] Phase 3 — Design system (tokens, typographies, boutons, UI)
+- [x] **Phase 3** — Design system (tokens, typographies, boutons, UI)
+  - [x] Tokens Tailwind (`src/styles/global.css`) : palette complète de la référence, breakpoints 700/1000/1150/1400/1600, échelle de texte 10–20px, courbes `ease-drawer` / `ease-curtain` / `ease-out-cubic`, gouttière responsive (`px-gutter`), largeurs (site 1480px, drawer 600px)
+  - [x] Typographie : `heading-1` → `heading-7` et `display-xl` (clamp de la référence), `hero-title` (Playfair 40/72px), `subheading`, `card-title` (Helvetica Neue), contenu éditorial `.prose` ; polices limitées au sous-ensemble latin
+  - [x] Boutons (`Button`) : plein, contour, clair, cacao, lien ; carré ou pilule ; petite taille ; pleine largeur ; état chargement (`aria-busy` + spinner) ; texte défilant au survol (souris uniquement) avec retour fluide ; `IconButton`
+  - [x] Liens : soulignement animé, souligné, estompé
+  - [x] `Price` (prix soldé + barré, « À partir de », libellés lecteurs d'écran), `Badge` (nouveau, promo, épuisé, clair, vertical), `Breadcrumb` (+ données structurées)
+  - [x] `Dialog` (drawer droite/gauche/bas, modale, feuille mobile) sur `<dialog>` natif : overlay flouté, animations relevées (0,25 s / 0,45 s), Échap, clic extérieur, piège du focus, retour du focus, verrouillage du défilement, `aria-expanded` des déclencheurs
+  - [x] `Accordion` (`<details>` animé, groupes exclusifs, fonctionne sans JS), `Tabs` (ARIA, clavier, soulignement animé), `Carousel` (scroll-snap, flèches, glisser souris, swipe, progression, éléments visibles par breakpoint)
+  - [x] Formulaires : `Input`, `Textarea`, `Select` (libellé, aide, erreur reliés par ARIA), `Checkbox` (+ compteur pour filtres), `Switch`, `Swatch` (couleur, indisponible), `OptionPill` (taille, indisponible), `QuantitySelector` (bornes min/max)
+  - [x] Notifications : `Toaster` (région `aria-live`) + `showToast()`
+  - [x] `prefers-reduced-motion` respecté (CSS + scripts)
+  - [x] Page de recette interactive `/styleguide` (non indexée, hors sitemap)
+  - [x] Vérifié dans le navigateur : drawers/modale, onglets au clavier, accordéons, quantité, toasts, validation de formulaire, carrousel, texte défilant, mouvement réduit, rendu 1440px et 390px sans débordement horizontal
 - [ ] Phase 4 — Header, menus, navigation mobile, recherche, panier (drawers)
 - [ ] Phase 5 — Page d'accueil complète
 - [ ] Phase 6 — Collections avec filtres et tri fonctionnels

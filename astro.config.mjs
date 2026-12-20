@@ -48,6 +48,7 @@ export default defineConfig({
 
   integrations: [
     sitemap({
+      filter: (page) => !page.includes('/styleguide'),
       i18n: {
         defaultLocale: 'fr',
         locales: { fr: 'fr-DZ', en: 'en' },

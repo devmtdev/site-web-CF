@@ -1,0 +1,542 @@
+---
+import { ArrowRight, Heart, ShoppingBag } from '@lucide/astro';
+import Accordion from '@/components/ui/Accordion.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Breadcrumb from '@/components/ui/Breadcrumb.astro';
+import Button from '@/components/ui/Button.astro';
+import Carousel from '@/components/ui/Carousel.astro';
+import CarouselItem from '@/components/ui/CarouselItem.astro';
+import Checkbox from '@/components/ui/Checkbox.astro';
+import Dialog from '@/components/ui/Dialog.astro';
+import IconButton from '@/components/ui/IconButton.astro';
+import Input from '@/components/ui/Input.astro';
+import OptionPill from '@/components/ui/OptionPill.astro';
+import Price from '@/components/ui/Price.astro';
+import QuantitySelector from '@/components/ui/QuantitySelector.astro';
+import Select from '@/components/ui/Select.astro';
+import Swatch from '@/components/ui/Swatch.astro';
+import Switch from '@/components/ui/Switch.astro';
+import Tabs from '@/components/ui/Tabs.astro';
+import Textarea from '@/components/ui/Textarea.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { t } from '@/i18n/utils';
+import { formatDiscountPercent } from '@/lib/format';
+
+// Page interne de recette du design system (non indexée, exclue du sitemap).
+const locale = 'fr';
+
+const colors = [
+  { name: 'cream', value: '#F7F6F0', usage: 'Fond global, drawers' },
+  { name: 'ink', value: '#000000', usage: 'Texte, boutons' },
+  { name: 'line', value: '#DEDDD8', usage: 'Bordures, séparateurs' },
+  { name: 'cocoa', value: '#321E1E', usage: 'Tuiles promo, épuisé' },
+  { name: 'cocoa-foreground', value: '#FAF4F0', usage: 'Texte sur cocoa' },
+  { name: 'sale', value: '#6A121E', usage: 'Prix soldé, accents' },
+  { name: 'sand', value: '#EDE6D9', usage: 'Texte des badges' },
+  { name: 'oat', value: '#EFEBE3', usage: 'Bloc quiz' },
+  { name: 'success', value: '#168342', usage: 'En stock' },
+  { name: 'warning', value: '#ED8A00', usage: 'Stock faible' },
+  { name: 'error', value: '#E00000', usage: 'Erreurs' },
+];
+
+const headings = [
+  'heading-1',
+  'heading-2',
+  'heading-3',
+  'heading-4',
+  'heading-5',
+  'heading-6',
+  'heading-7',
+] as const;
+
+const swatches = [
+  { value: 'noir', label: 'Noir', color: '#111111' },
+  { value: 'sable', label: 'Sable', color: '#d8c7ad' },
+  { value: 'bordeaux', label: 'Bordeaux', color: '#6a121e' },
+  { value: 'olive', label: 'Olive', color: '#6b6b45', unavailable: true },
+  { value: 'rose', label: 'Rose poudré', color: '#e5c4c0' },
+];
+
+const sizes = [
+  { value: 'xs', label: 'XS' },
+  { value: 's', label: 'S' },
+  { value: 'm', label: 'M' },
+  { value: 'l', label: 'L', unavailable: true },
+  { value: 'xl', label: 'XL' },
+];
+
+const slides = Array.from({ length: 10 }, (_, index) => ({
+  title: `Produit ${index + 1}`,
+  tone: ['#e7e1d6', '#d9cfc0', '#cfc6b8', '#e3d9d2', '#d6d2c4'][index % 5],
+}));
+
+const tabItems = [
+  { id: 'robes', label: 'Robes' },
+  { id: 'hijabs', label: 'Hijabs' },
+  { id: 'abayas', label: 'Abayas' },
+  { id: 'accessoires', label: 'Accessoires' },
+];
+---
+
+<BaseLayout locale={locale} title="Design system" noindex>
+  <div class="container-site space-y-24 py-16">
+    <header class="space-y-4">
+      <Breadcrumb items={[{ label: t(locale, 'breadcrumb.home'), href: '/' }, { label: 'Design system' }]} />
+      <p class="subheading text-sale">Recette interne</p>
+      <h1 class="heading-2">Design system CF Boutique</h1>
+      <p class="max-w-prose text-base">
+        Tokens, typographies et composants d'interface. Chaque élément de cette page est interactif et sert de
+        banc d'essai avant intégration dans les gabarits.
+      </p>
+    </header>
+
+    <section aria-labelledby="sg-colors" class="space-y-6">
+      <h2 id="sg-colors" class="heading-5">
+        Couleurs
+      </h2>
+      <ul class="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+        {colors.map((color) => (
+          <li class="bg-cream">
+            <span class="block aspect-[4/3] border-b border-line" style={`background:${color.value}`} />
+            <span class="block p-3">
+              <span class="block font-medium">{color.name}</span>
+              <span class="block opacity-60">
+                {color.value} · {color.usage}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="sg-type" class="space-y-8">
+      <h2 id="sg-type" class="heading-5">
+        Typographie
+      </h2>
+      <p class="hero-title">Hero — Playfair Display</p>
+      <div class="space-y-3">
+        {headings.map((heading) => (
+          <p class={heading}>{heading} — Élégance pudique</p>
+        ))}
+      </div>
+      <div class="grid gap-6 md:grid-cols-3">
+        <div class="space-y-2">
+          <p class="subheading opacity-60">subheading</p>
+          <p class="subheading">Nouvelle collection</p>
+        </div>
+        <div class="space-y-2">
+          <p class="subheading opacity-60">texte courant (12px)</p>
+          <p>
+            Des pièces pensées pour durer, coupées dans des matières nobles et confortables, à porter au
+            quotidien comme pour les grandes occasions.
+          </p>
+        </div>
+        <div class="space-y-2">
+          <p class="subheading opacity-60">card-title</p>
+          <p class="card-title">Robe longue en crêpe</p>
+          <Price amount={13300} compareAtAmount={16500} size="sm" class="font-card uppercase" />
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="sg-buttons" class="space-y-6">
+      <h2 id="sg-buttons" class="heading-5">
+        Boutons et liens
+      </h2>
+      <p class="opacity-60">
+        Survolez les boutons à la souris : le libellé défile (désactivé si les animations sont réduites).
+      </p>
+      <div class="flex flex-wrap items-center gap-3">
+        <Button data-demo-toast="Article ajouté au panier (démo)">Ajouter au panier</Button>
+        <Button variant="outline" data-demo-toast="Action secondaire déclenchée">
+          Secondaire
+        </Button>
+        <Button variant="cocoa" href="#sg-forms">
+          Voir les formulaires
+        </Button>
+        <Button size="sm" data-demo-toast="Petit bouton cliqué">
+          Petit
+        </Button>
+        <Button variant="link" href="#sg-dialogs">
+          Lien bouton
+        </Button>
+        <Button disabled>Désactivé</Button>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <Button shape="pill" data-demo-loading>
+          <ShoppingBag size={16} stroke-width={1} aria-hidden="true" /> Ajouter au sac
+        </Button>
+        <Button shape="pill" variant="outline" data-demo-toast="Achat immédiat (démo)">
+          Acheter maintenant
+        </Button>
+        <IconButton label="Ajouter aux favoris" variant="outline" data-demo-toast="Ajouté aux favoris (démo)">
+          <Heart size={18} stroke-width={1} aria-hidden="true" />
+        </IconButton>
+      </div>
+      <div class="bg-cocoa p-6">
+        <Button variant="light" data-demo-toast="Bouton clair sur fond sombre">
+          Découvrir <ArrowRight size={14} stroke-width={1} aria-hidden="true" />
+        </Button>
+      </div>
+      <p class="flex flex-wrap gap-6 text-sm">
+        <a href="#sg-colors" class="link-animated">
+          Lien soulignement animé
+        </a>
+        <a href="#sg-type" class="link-underline">
+          Lien souligné
+        </a>
+        <a href="#sg-buttons" class="link-faded">
+          Lien estompé
+        </a>
+      </p>
+      <Button full shape="pill" data-demo-loading>
+        Pleine largeur (chargement au clic)
+      </Button>
+    </section>
+
+    <section aria-labelledby="sg-badges" class="space-y-6">
+      <h2 id="sg-badges" class="heading-5">
+        Prix et badges
+      </h2>
+      <div class="flex flex-wrap items-end gap-8">
+        <Price amount={8900} size="lg" />
+        <Price amount={13300} compareAtAmount={16500} size="lg" />
+        <Price amount={5200} from size="lg" />
+      </div>
+      <div class="flex flex-wrap items-start gap-3">
+        <Badge>{t(locale, 'badge.new')}</Badge>
+        <Badge variant="sale">
+          {t(locale, 'badge.sale', { percent: formatDiscountPercent(13300, 16500) })}
+        </Badge>
+        <Badge variant="sold-out">{t(locale, 'badge.soldOut')}</Badge>
+        <Badge variant="light">Best-seller</Badge>
+        <Badge vertical variant="sale">
+          Soldes
+        </Badge>
+        <Badge vertical>{t(locale, 'badge.new')}</Badge>
+      </div>
+    </section>
+
+    <section aria-labelledby="sg-tabs" class="space-y-6">
+      <h2 id="sg-tabs" class="heading-5">
+        Onglets
+      </h2>
+      <Tabs id="sg-tabs-demo" items={tabItems} label="Catégories" size="lg">
+        {tabItems.map((item) => (
+          <p slot={item.id} class="py-6 text-base">
+            Contenu de l'onglet « {item.label} ». Navigation clavier : flèches, Début, Fin.
+          </p>
+        ))}
+      </Tabs>
+    </section>
+
+    <section aria-labelledby="sg-carousel" class="-mx-gutter space-y-6">
+      <h2 id="sg-carousel" class="heading-5 px-gutter">
+        Carrousel
+      </h2>
+      <p class="px-gutter opacity-60">
+        Flèches au survol (souris), glisser-déposer à la souris, swipe tactile, défilement clavier quand la
+        zone a le focus.
+      </p>
+      <Carousel
+        label="Produits de démonstration"
+        perView={{ base: 2.15, sm: 3, md: 4 }}
+        gap="1px"
+        progress
+        arrowTop="40%"
+      >
+        {slides.map((slide) => (
+          <CarouselItem class="bg-cream">
+            <a href="#sg-carousel" class="block">
+              <span class="block aspect-[3/4]" style={`background:${slide.tone}`} />
+              <span class="block space-y-1 p-3">
+                <span class="card-title block">{slide.title}</span>
+                <Price amount={9800} size="sm" class="font-card" />
+              </span>
+            </a>
+          </CarouselItem>
+        ))}
+      </Carousel>
+    </section>
+
+    <section aria-labelledby="sg-accordions" class="grid gap-10 md:grid-cols-2">
+      <div>
+        <h2 id="sg-accordions" class="heading-5 mb-6">
+          Accordéons (groupe exclusif)
+        </h2>
+        <Accordion title="Détails" group="sg-acc" open>
+          <p>Robe longue fluide, manches amples, encolure ronde. Longueur au sol.</p>
+        </Accordion>
+        <Accordion title="Matière et entretien" group="sg-acc">
+          <p>100 % polyester crêpe. Lavage en machine à 30 °C, repassage doux.</p>
+        </Accordion>
+        <Accordion title="Livraison et retours" group="sg-acc">
+          <p>Livraison en 48–72 h. Retours gratuits sous 30 jours.</p>
+        </Accordion>
+      </div>
+      <div>
+        <h2 class="heading-5 mb-6">Accordéons (indépendants)</h2>
+        <Accordion title="Question 1">
+          <p>Chaque panneau s'ouvre indépendamment.</p>
+        </Accordion>
+        <Accordion title="Question 2">
+          <p>Fonctionne aussi sans JavaScript grâce à l'élément natif details.</p>
+        </Accordion>
+      </div>
+    </section>
+
+    <section aria-labelledby="sg-forms" class="space-y-8">
+      <h2 id="sg-forms" class="heading-5">
+        Formulaires et variantes
+      </h2>
+      <form class="grid max-w-2xl gap-5" novalidate data-demo-form>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <Input id="sg-name" name="name" label="Nom" autocomplete="name" required />
+          <Input
+            id="sg-email"
+            name="email"
+            type="email"
+            label="E-mail"
+            autocomplete="email"
+            hint="Nous ne partageons jamais votre adresse."
+            required
+          />
+        </div>
+        <Select
+          id="sg-subject"
+          name="subject"
+          label="Sujet"
+          placeholder="Choisir un sujet"
+          options={[
+            { value: 'order', label: 'Ma commande' },
+            { value: 'return', label: 'Retour ou échange' },
+            { value: 'other', label: 'Autre demande' },
+          ]}
+        />
+        <Textarea id="sg-message" name="message" label="Message" rows={4} />
+        <div class="flex flex-wrap gap-6">
+          <Checkbox name="newsletter" label="Recevoir la newsletter" />
+          <Checkbox name="stock" label="En stock" count={24} checked />
+          <Checkbox name="disabled" label="Indisponible" count={0} disabled />
+        </div>
+        <Switch name="instock" label="Afficher uniquement les articles en stock" />
+        <div>
+          <Button type="submit">Envoyer</Button>
+        </div>
+      </form>
+
+      <fieldset class="space-y-3">
+        <legend class="subheading mb-3">
+          Couleur : <span data-demo-swatch-value>Noir</span>
+        </legend>
+        <div class="flex flex-wrap gap-3" data-demo-swatches>
+          {swatches.map((swatch, index) => (
+            <Swatch
+              name="sg-color"
+              value={swatch.label}
+              label={swatch.label}
+              color={swatch.color}
+              unavailable={swatch.unavailable}
+              checked={index === 0}
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="space-y-3">
+        <legend class="subheading mb-3">Taille</legend>
+        <div class="flex flex-wrap gap-2">
+          {sizes.map((size, index) => (
+            <OptionPill
+              name="sg-size"
+              value={size.value}
+              label={size.label}
+              unavailable={size.unavailable}
+              checked={index === 2}
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="flex flex-wrap items-center gap-6">
+        <QuantitySelector id="sg-qty" max={5} />
+        <QuantitySelector id="sg-qty-pill" shape="pill" size="sm" value={2} max={10} />
+        <p class="opacity-60">
+          Quantité : <output data-demo-quantity>1</output> (max. 5)
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="sg-dialogs" class="space-y-6">
+      <h2 id="sg-dialogs" class="heading-5">
+        Drawers et modales
+      </h2>
+      <div class="flex flex-wrap gap-3">
+        <Button
+          variant="outline"
+          data-dialog-open="sg-drawer-right"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+        >
+          Drawer droite
+        </Button>
+        <Button
+          variant="outline"
+          data-dialog-open="sg-drawer-left"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+        >
+          Drawer gauche
+        </Button>
+        <Button
+          variant="outline"
+          data-dialog-open="sg-drawer-sheet"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+        >
+          Drawer → feuille sur mobile
+        </Button>
+        <Button variant="outline" data-dialog-open="sg-modal" aria-haspopup="dialog" aria-expanded="false">
+          Modale
+        </Button>
+      </div>
+    </section>
+  </div>
+
+  <Dialog id="sg-drawer-right" title="Votre panier">
+    <div class="space-y-4 p-gutter">
+      <p>
+        Drawer latéral : overlay flouté, glissement depuis la droite, focus piégé, fermeture par Échap ou clic
+        extérieur.
+      </p>
+      <Accordion title="Ajouter une note de commande">
+        <Textarea id="sg-note" name="note" label="Note" hideLabel rows={3} />
+      </Accordion>
+    </div>
+    <div slot="footer" class="grid gap-3">
+      <Button full shape="pill" data-demo-toast="Redirection vers le paiement (démo)">
+        Paiement
+      </Button>
+      <Button full shape="pill" variant="outline" data-dialog-close>
+        Continuer mes achats
+      </Button>
+    </div>
+  </Dialog>
+
+  <Dialog id="sg-drawer-left" title="Menu" placement="left">
+    <nav class="p-gutter" aria-label="Démo">
+      <ul class="space-y-4">
+        <li>
+          <a href="#sg-colors" class="heading-5" data-dialog-close>
+            Couleurs
+          </a>
+        </li>
+        <li>
+          <a href="#sg-type" class="heading-5" data-dialog-close>
+            Typographie
+          </a>
+        </li>
+        <li>
+          <a href="#sg-forms" class="heading-5" data-dialog-close>
+            Formulaires
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </Dialog>
+
+  <Dialog id="sg-drawer-sheet" title="Filtres" mobileSheet>
+    <div class="space-y-1 px-gutter">
+      <Accordion title="Taille" open>
+        <div class="grid gap-3">
+          <Checkbox name="f-size" value="s" label="S" count={12} />
+          <Checkbox name="f-size" value="m" label="M" count={18} />
+          <Checkbox name="f-size" value="l" label="L" count={7} />
+        </div>
+      </Accordion>
+      <Accordion title="Couleur">
+        <div class="grid gap-3">
+          <Checkbox name="f-color" value="noir" label="Noir" count={9} />
+          <Checkbox name="f-color" value="sable" label="Sable" count={4} />
+        </div>
+      </Accordion>
+    </div>
+    <div slot="footer" class="grid grid-cols-2 gap-3">
+      <Button variant="outline" shape="pill" data-dialog-close>
+        Tout effacer
+      </Button>
+      <Button shape="pill" data-dialog-close>
+        Appliquer
+      </Button>
+    </div>
+  </Dialog>
+
+  <Dialog id="sg-modal" title="Inscription à la newsletter" placement="center" width="30rem">
+    <form class="grid gap-4 p-gutter" novalidate data-demo-form>
+      <p>Modale centrée : apparition en fondu et léger glissement vertical.</p>
+      <Input id="sg-modal-email" name="email" type="email" label="E-mail" autocomplete="email" required />
+      <Button type="submit" full>
+        S'inscrire
+      </Button>
+    </form>
+  </Dialog>
+</BaseLayout>
+
+<script>
+  import { showToast } from '@/scripts/ui/toast';
+
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const toastTrigger = target?.closest<HTMLElement>('[data-demo-toast]');
+    if (toastTrigger?.dataset.demoToast) showToast(toastTrigger.dataset.demoToast, { variant: 'success' });
+
+    const loadingTrigger = target?.closest<HTMLButtonElement>('[data-demo-loading]');
+    if (loadingTrigger && loadingTrigger.getAttribute('aria-busy') !== 'true') {
+      loadingTrigger.setAttribute('aria-busy', 'true');
+      window.setTimeout(() => {
+        loadingTrigger.removeAttribute('aria-busy');
+        showToast('Article ajouté au sac (démo)', { variant: 'success' });
+      }, 1200);
+    }
+  });
+
+  document.querySelectorAll<HTMLFormElement>('form[data-demo-form]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      let firstInvalid: HTMLElement | null = null;
+      form
+        .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input.input, textarea.input')
+        .forEach((field) => {
+          const error = document.getElementById(`${field.id}-error`);
+          const valid = field.checkValidity();
+          field.setAttribute('aria-invalid', String(!valid));
+          if (error) {
+            error.textContent = valid
+              ? ''
+              : field.validity.valueMissing
+                ? 'Ce champ est obligatoire.'
+                : 'Format invalide.';
+            error.hidden = valid;
+          }
+          if (!valid && !firstInvalid) firstInvalid = field;
+        });
+      if (firstInvalid) {
+        (firstInvalid as HTMLElement).focus();
+        return;
+      }
+      form.reset();
+      showToast('Formulaire envoyé (démo)', { variant: 'success' });
+    });
+  });
+
+  document.querySelector('[data-demo-swatches]')?.addEventListener('change', (event) => {
+    const input = event.target as HTMLInputElement;
+    const output = document.querySelector('[data-demo-swatch-value]');
+    if (output) output.textContent = input.value;
+  });
+
+  document.getElementById('sg-qty')?.addEventListener('change', (event) => {
+    const output = document.querySelector('[data-demo-quantity]');
+    if (output) output.textContent = (event.target as HTMLInputElement).value;
+  });
+</script>

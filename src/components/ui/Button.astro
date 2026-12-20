@@ -1,0 +1,73 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'solid' | 'outline' | 'light' | 'cocoa' | 'link';
+
+interface OwnProps {
+  variant?: Variant;
+  shape?: 'square' | 'pill';
+  size?: 'md' | 'sm';
+  full?: boolean;
+  /** Affiche le spinner et bloque les interactions (`aria-busy`). */
+  loading?: boolean;
+  /** Texte défilant au survol ; actif par défaut sauf pour les liens. */
+  marquee?: boolean;
+  href?: string;
+  class?: string;
+}
+
+type Props = OwnProps &
+  Omit<HTMLAttributes<'button'>, keyof OwnProps> &
+  Pick<HTMLAttributes<'a'>, 'target' | 'rel' | 'download'>;
+
+const {
+  variant = 'solid',
+  shape = 'square',
+  size = 'md',
+  full = false,
+  loading = false,
+  marquee,
+  href,
+  class: className,
+  type = 'button',
+  ...attrs
+} = Astro.props;
+
+const Tag = href ? 'a' : 'button';
+const hasMarquee = marquee ?? variant !== 'link';
+const label = await Astro.slots.render('default');
+---
+
+<Tag
+  href={href}
+  type={href ? undefined : type}
+  class:list={[
+    'btn',
+    `btn--${variant}`,
+    { 'btn--pill': shape === 'pill', 'btn--sm': size === 'sm', 'btn--full': full },
+    className,
+  ]}
+  aria-busy={loading ? 'true' : undefined}
+  data-marquee={hasMarquee ? '' : undefined}
+  {...attrs}
+>
+  <span class="btn__label">
+    {hasMarquee ? (
+      <span class="btn__marquee">
+        <span class="btn__label">
+          <Fragment set:html={label} />
+        </span>
+        <span class="btn__marquee-clone btn__label" aria-hidden="true">
+          <Fragment set:html={label} />
+        </span>
+      </span>
+    ) : (
+      <Fragment set:html={label} />
+    )}
+  </span>
+  <span class="btn__spinner" aria-hidden="true"></span>
+</Tag>
+
+<script>
+  import '@/scripts/ui/button-marquee';
+</script>

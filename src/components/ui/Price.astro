@@ -1,0 +1,37 @@
+---
+import { resolveLocale, t } from '@/i18n/utils';
+import { formatMoney } from '@/lib/format';
+
+interface Props {
+  amount: number;
+  compareAtAmount?: number | null;
+  /** Préfixe « À partir de » (produits à prix variables). */
+  from?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const { amount, compareAtAmount, from = false, size = 'md', class: className } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale);
+const onSale = compareAtAmount != null && compareAtAmount > amount;
+const sizes = { sm: 'text-xs', md: 'text-sm', lg: 'text-md' } as const;
+---
+
+<span class:list={['price', sizes[size], className]}>
+  {onSale ? (
+    <>
+      <span class="sr-only">{t(locale, 'price.sale')}</span>
+      <span class="text-sale">
+        {from && `${t(locale, 'price.from')} `}
+        {formatMoney(amount, locale)}
+      </span>
+      <span class="sr-only">{t(locale, 'price.regular')}</span>
+      <s class="price__compare">{formatMoney(compareAtAmount, locale)}</s>
+    </>
+  ) : (
+    <span>
+      {from && `${t(locale, 'price.from')} `}
+      {formatMoney(amount, locale)}
+    </span>
+  )}
+</span>

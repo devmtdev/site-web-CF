@@ -1,0 +1,24 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { resolveLocale, t } from '@/i18n/utils';
+
+interface OwnProps {
+  label: string;
+  /** Option sélectionnable mais en rupture (barrée), comme sur la référence. */
+  unavailable?: boolean;
+  class?: string;
+}
+
+type Props = OwnProps & Omit<HTMLAttributes<'input'>, keyof OwnProps | 'type'>;
+
+const { label, unavailable = false, class: className, ...attrs } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale);
+---
+
+<label class:list={['pill', { 'pill--unavailable': unavailable }, className]}>
+  <input type="radio" class="sr-only" {...attrs} />
+  <span class="pill__label">
+    {label}
+    {unavailable && <span class="sr-only">({t(locale, 'option.unavailable')})</span>}
+  </span>
+</label>

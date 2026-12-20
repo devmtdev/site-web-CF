@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { resolveLocale, t } from '@/i18n/utils';
+
+interface OwnProps {
+  /** Nom de la couleur (nom accessible et info-bulle). */
+  label: string;
+  /** Couleur CSS ou URL d'image de motif. */
+  color: string;
+  unavailable?: boolean;
+  size?: 'sm' | 'md';
+  class?: string;
+}
+
+type Props = OwnProps & Omit<HTMLAttributes<'input'>, keyof OwnProps | 'type'>;
+
+const { label, color, unavailable = false, size = 'md', class: className, ...attrs } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale);
+---
+
+<label
+  class:list={['swatch', { 'swatch--unavailable': unavailable, 'swatch--sm': size === 'sm' }, className]}
+  title={label}
+>
+  <input type="radio" class="sr-only" {...attrs} />
+  <span class="swatch__chip" style={`--swatch-color: ${color}`}></span>
+  <span class="sr-only">
+    {label}
+    {unavailable && ` (${t(locale, 'option.unavailable')})`}
+  </span>
+</label>

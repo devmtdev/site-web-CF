@@ -1,0 +1,56 @@
+---
+export interface TabItem {
+  /** Sert aussi de nom de slot pour le contenu du panneau. */
+  id: string;
+  label: string;
+}
+
+interface Props {
+  /** Préfixe unique des identifiants ARIA. */
+  id: string;
+  items: TabItem[];
+  label: string;
+  /** `lg` : libellés en serif, comme les onglets de collections de la référence. */
+  size?: 'sm' | 'lg';
+  class?: string;
+  listClass?: string;
+}
+
+const { id, items, label, size = 'sm', class: className, listClass } = Astro.props;
+const panels = await Promise.all(items.map((item) => Astro.slots.render(item.id)));
+---
+
+<cf-tabs class:list={['block', className]}>
+  <div role="tablist" aria-label={label} class:list={['tabs__list', listClass]}>
+    {items.map((item, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={`${id}-tab-${item.id}`}
+        aria-controls={`${id}-panel-${item.id}`}
+        aria-selected={index === 0 ? 'true' : 'false'}
+        tabindex={index === 0 ? 0 : -1}
+        data-tab-id={item.id}
+        class:list={['tabs__tab', size === 'lg' ? 'heading-5' : 'subheading']}
+      >
+        {item.label}
+      </button>
+    ))}
+    <span class="tabs__indicator" aria-hidden="true"></span>
+  </div>
+  {items.map((item, index) => (
+    <div
+      role="tabpanel"
+      id={`${id}-panel-${item.id}`}
+      aria-labelledby={`${id}-tab-${item.id}`}
+      tabindex="0"
+      hidden={index !== 0}
+    >
+      <Fragment set:html={panels[index]} />
+    </div>
+  ))}
+</cf-tabs>
+
+<script>
+  import '@/scripts/ui/tabs';
+</script>

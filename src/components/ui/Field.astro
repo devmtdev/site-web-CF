@@ -1,0 +1,34 @@
+---
+import { resolveLocale, t } from '@/i18n/utils';
+
+/** Enveloppe commune : libellé, aide et message d'erreur reliés au contrôle par ARIA. */
+interface Props {
+  id: string;
+  label: string;
+  hideLabel?: boolean;
+  required?: boolean;
+  hint?: string;
+  error?: string;
+  class?: string;
+}
+
+const { id, label, hideLabel = false, required = false, hint, error, class: className } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale);
+---
+
+<div class:list={['field', className]}>
+  <label for={id} class:list={['field__label', { 'sr-only': hideLabel }]}>
+    {label}
+    {required && <span class="sr-only">({t(locale, 'form.required')})</span>}
+    {required && <span aria-hidden="true">*</span>}
+  </label>
+  <slot />
+  {hint && (
+    <p id={`${id}-hint`} class="field__hint">
+      {hint}
+    </p>
+  )}
+  <p id={`${id}-error`} class="field__error" hidden={!error} data-field-error>
+    {error}
+  </p>
+</div>

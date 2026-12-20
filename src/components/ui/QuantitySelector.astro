@@ -1,0 +1,71 @@
+---
+import { Minus, Plus } from '@lucide/astro';
+import { resolveLocale, t } from '@/i18n/utils';
+
+interface Props {
+  id: string;
+  name?: string;
+  value?: number;
+  min?: number;
+  max?: number;
+  shape?: 'square' | 'pill';
+  size?: 'md' | 'sm';
+  /** Nom accessible du champ (par défaut « Quantité »). */
+  label?: string;
+  class?: string;
+}
+
+const {
+  id,
+  name = 'quantity',
+  value = 1,
+  min = 1,
+  max,
+  shape = 'square',
+  size = 'md',
+  label,
+  class: className,
+} = Astro.props;
+const locale = resolveLocale(Astro.currentLocale);
+---
+
+<cf-quantity
+  class:list={['quantity', { 'quantity--pill': shape === 'pill', 'quantity--sm': size === 'sm' }, className]}
+>
+  <button
+    type="button"
+    class="quantity__btn"
+    aria-label={t(locale, 'quantity.decrease')}
+    aria-controls={id}
+    data-quantity-decrease
+    disabled={value <= min}
+  >
+    <Minus size={14} stroke-width={1} aria-hidden="true" />
+  </button>
+  <input
+    id={id}
+    name={name}
+    type="number"
+    inputmode="numeric"
+    class="quantity__input"
+    value={value}
+    min={min}
+    max={max}
+    step="1"
+    aria-label={label ?? t(locale, 'quantity.label')}
+  />
+  <button
+    type="button"
+    class="quantity__btn"
+    aria-label={t(locale, 'quantity.increase')}
+    aria-controls={id}
+    data-quantity-increase
+    disabled={max !== undefined && value >= max}
+  >
+    <Plus size={14} stroke-width={1} aria-hidden="true" />
+  </button>
+</cf-quantity>
+
+<script>
+  import '@/scripts/ui/quantity';
+</script>

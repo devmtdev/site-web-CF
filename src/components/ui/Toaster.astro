@@ -1,0 +1,14 @@
+---
+import { resolveLocale, t } from '@/i18n/utils';
+
+const locale = resolveLocale(Astro.currentLocale);
+---
+
+<div
+  id="toaster"
+  class="toaster"
+  aria-live="polite"
+  aria-relevant="additions"
+  aria-label={t(locale, 'ui.notifications')}
+  data-dismiss-label={t(locale, 'ui.dismiss')}
+></div>

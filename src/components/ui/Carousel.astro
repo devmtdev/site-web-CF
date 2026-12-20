@@ -1,0 +1,91 @@
+---
+import { ArrowLeft, ArrowRight } from '@lucide/astro';
+import IconButton from '@/components/ui/IconButton.astro';
+import { resolveLocale, t } from '@/i18n/utils';
+
+/** Nombre d'éléments visibles par breakpoint (valeurs décimales permises pour laisser dépasser le suivant). */
+export interface PerView {
+  base: number;
+  sm?: number;
+  md?: number;
+  lg?: number;
+  xl?: number;
+}
+
+interface Props {
+  label: string;
+  perView?: PerView;
+  /** Espace entre les éléments (longueur CSS). */
+  gap?: string;
+  arrows?: boolean;
+  progress?: boolean;
+  /** Décalage vertical des flèches (ex. pour les centrer sur l'image d'une carte). */
+  arrowTop?: string;
+  class?: string;
+  trackClass?: string;
+}
+
+const {
+  label,
+  perView = { base: 2, sm: 3, md: 4 },
+  gap = '0px',
+  arrows = true,
+  progress = false,
+  arrowTop,
+  class: className,
+  trackClass,
+} = Astro.props;
+
+const locale = resolveLocale(Astro.currentLocale);
+const style = [
+  `--gap: ${gap}`,
+  ...Object.entries(perView).map(([breakpoint, value]) => `--pv-${breakpoint}: ${value}`),
+  arrowTop && `--arrow-top: ${arrowTop}`,
+]
+  .filter(Boolean)
+  .join('; ');
+---
+
+<cf-carousel class:list={['carousel', className]} style={style}>
+  <div
+    class="carousel__track"
+    data-carousel-track
+    tabindex="0"
+    role="region"
+    aria-roledescription={t(locale, 'ui.carousel')}
+    aria-label={label}
+  >
+    <ul class:list={['carousel__list', trackClass]} data-carousel-list>
+      <slot />
+    </ul>
+  </div>
+  {arrows && (
+    <>
+      <IconButton
+        label={t(locale, 'ui.previous')}
+        variant="outline"
+        class="carousel__arrow carousel__arrow--prev"
+        data-carousel-prev
+      >
+        <ArrowLeft size={18} stroke-width={1} aria-hidden="true" />
+      </IconButton>
+      <IconButton
+        label={t(locale, 'ui.next')}
+        variant="outline"
+        class="carousel__arrow carousel__arrow--next"
+        data-carousel-next
+      >
+        <ArrowRight size={18} stroke-width={1} aria-hidden="true" />
+      </IconButton>
+    </>
+  )}
+  {progress && (
+    <div class="carousel__progress mx-gutter" aria-hidden="true">
+      <span class="carousel__progress-bar" />
+    </div>
+  )}
+</cf-carousel>
+
+<script>
+  import '@/scripts/ui/carousel';
+</script>

@@ -1,0 +1,70 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Field from '@/components/ui/Field.astro';
+
+export interface SelectOption {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
+
+interface OwnProps {
+  id: string;
+  name: string;
+  label: string;
+  options: SelectOption[];
+  value?: string;
+  placeholder?: string;
+  hideLabel?: boolean;
+  hint?: string;
+  error?: string;
+  class?: string;
+}
+
+type Props = OwnProps & Omit<HTMLAttributes<'select'>, keyof OwnProps>;
+
+const {
+  id,
+  name,
+  label,
+  options,
+  value,
+  placeholder,
+  hideLabel,
+  hint,
+  error,
+  class: className,
+  ...attrs
+} = Astro.props;
+const describedBy = [hint && `${id}-hint`, `${id}-error`].filter(Boolean).join(' ');
+---
+
+<Field
+  id={id}
+  label={label}
+  hideLabel={hideLabel}
+  required={Boolean(attrs.required)}
+  hint={hint}
+  error={error}
+  class={className}
+>
+  <select
+    id={id}
+    name={name}
+    class="input select"
+    aria-describedby={describedBy}
+    aria-invalid={error ? 'true' : undefined}
+    {...attrs}
+  >
+    {placeholder && (
+      <option value="" disabled selected={!value}>
+        {placeholder}
+      </option>
+    )}
+    {options.map((option) => (
+      <option value={option.value} selected={option.value === value} disabled={option.disabled}>
+        {option.label}
+      </option>
+    ))}
+  </select>
+</Field>

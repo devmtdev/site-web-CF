@@ -1,0 +1,70 @@
+---
+import { X } from '@lucide/astro';
+import IconButton from '@/components/ui/IconButton.astro';
+import { resolveLocale, t } from '@/i18n/utils';
+
+interface Props {
+  /** Identifiant ciblé par les déclencheurs `data-dialog-open="<id>"`. */
+  id: string;
+  title: string;
+  /** `right` / `left` : drawer latéral ; `bottom` : panneau bas ; `center` : modale. */
+  placement?: 'right' | 'left' | 'bottom' | 'center';
+  /** Sur mobile (< 700px), présente le panneau comme une feuille montant du bas. */
+  mobileSheet?: boolean;
+  /** Largeur maximale du panneau (drawer latéral ou modale), ex. `28rem`. */
+  width?: string;
+  /** Masque visuellement le titre (il reste le nom accessible du dialogue). */
+  hideTitle?: boolean;
+  class?: string;
+  bodyClass?: string;
+}
+
+const {
+  id,
+  title,
+  placement = 'right',
+  mobileSheet = false,
+  width,
+  hideTitle = false,
+  class: className,
+  bodyClass,
+} = Astro.props;
+
+const locale = resolveLocale(Astro.currentLocale);
+const titleId = `${id}-title`;
+const hasFooter = Astro.slots.has('footer');
+---
+
+<cf-dialog id={id} class="contents">
+  <dialog
+    class="dialog"
+    data-placement={placement}
+    data-mobile={mobileSheet ? 'sheet' : undefined}
+    aria-labelledby={titleId}
+  >
+    <div class="dialog__overlay" aria-hidden="true"></div>
+    <div class:list={['dialog__panel', className]} style={width ? `--panel-width: ${width}` : undefined}>
+      <header class="dialog__header">
+        <h2 id={titleId} class:list={['heading-6', { 'sr-only': hideTitle }]}>
+          {title}
+        </h2>
+        <slot name="header" />
+        <IconButton label={t(locale, 'ui.close')} data-dialog-close class="-me-3 ms-auto">
+          <X size={20} stroke-width={1} aria-hidden="true" />
+        </IconButton>
+      </header>
+      <div class:list={['dialog__body', bodyClass]}>
+        <slot />
+      </div>
+      {hasFooter && (
+        <footer class="dialog__footer">
+          <slot name="footer" />
+        </footer>
+      )}
+    </div>
+  </dialog>
+</cf-dialog>
+
+<script>
+  import '@/scripts/ui/dialog';
+</script>

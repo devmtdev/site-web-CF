@@ -1,0 +1,22 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface OwnProps {
+  label: string;
+  /** Nombre de résultats affiché après le libellé (filtres). */
+  count?: number;
+  class?: string;
+}
+
+type Props = OwnProps & Omit<HTMLAttributes<'input'>, keyof OwnProps | 'type'>;
+
+const { label, count, class: className, ...attrs } = Astro.props;
+---
+
+<label class:list={['checkbox', className]}>
+  <input type="checkbox" class="checkbox__input" {...attrs} />
+  <span>
+    {label}
+    {count !== undefined && <span class="checkbox__count">({count})</span>}
+  </span>
+</label>

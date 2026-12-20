@@ -1,0 +1,40 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface OwnProps {
+  /** Nom accessible obligatoire : le bouton n'affiche qu'une icône. */
+  label: string;
+  variant?: 'ghost' | 'outline';
+  size?: 'md' | 'sm';
+  href?: string;
+  class?: string;
+}
+
+type Props = OwnProps & Omit<HTMLAttributes<'button'>, keyof OwnProps>;
+
+const {
+  label,
+  variant = 'ghost',
+  size = 'md',
+  href,
+  class: className,
+  type = 'button',
+  ...attrs
+} = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  href={href}
+  type={href ? undefined : type}
+  aria-label={label}
+  title={label}
+  class:list={[
+    'icon-btn',
+    { 'icon-btn--outline': variant === 'outline', 'icon-btn--sm': size === 'sm' },
+    className,
+  ]}
+  {...attrs}
+>
+  <slot />
+</Tag>

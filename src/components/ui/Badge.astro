@@ -1,0 +1,21 @@
+---
+interface Props {
+  variant?: 'default' | 'sale' | 'sold-out' | 'light';
+  /** Texte vertical, comme les badges des cartes produit de la référence. */
+  vertical?: boolean;
+  class?: string;
+}
+
+const { variant = 'default', vertical = false, class: className } = Astro.props;
+---
+
+<span
+  class:list={[
+    'badge',
+    variant !== 'default' && `badge--${variant}`,
+    { 'badge--vertical': vertical },
+    className,
+  ]}
+>
+  <slot />
+</span>

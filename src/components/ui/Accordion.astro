@@ -1,0 +1,30 @@
+---
+interface Props {
+  title: string;
+  open?: boolean;
+  /** Groupe exclusif : un seul accordéon du groupe ouvert à la fois. */
+  group?: string;
+  class?: string;
+  titleClass?: string;
+}
+
+const { title, open = false, group, class: className, titleClass = 'accordion__title' } = Astro.props;
+---
+
+<cf-accordion class:list={['accordion', className]} data-group={group}>
+  <details open={open}>
+    <summary class="accordion__summary">
+      <span class={titleClass}>{title}</span>
+      <span class="accordion__icon" aria-hidden="true"></span>
+    </summary>
+    <div class="accordion__content">
+      <div class="accordion__inner">
+        <slot />
+      </div>
+    </div>
+  </details>
+</cf-accordion>
+
+<script>
+  import '@/scripts/ui/accordion';
+</script>
