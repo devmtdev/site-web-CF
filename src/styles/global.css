@@ -1,0 +1,47 @@
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource/playfair-display/400.css';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Instrument Sans Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-display: 'Playfair Display', 'Instrument Serif', Georgia, serif;
+
+  --color-cream: #f7f6f0;
+  --color-ink: #000000;
+  --color-line: #deddd8;
+  --color-cocoa: #321e1e;
+  --color-cocoa-foreground: #faf4f0;
+  --color-sale: #6a121e;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,32 @@
+---
+// Vue provisoire de vérification de la phase 2, remplacée par la page d'accueil en phase 5.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteConfig } from '@/config/site';
+import type { Locale } from '@/i18n/config';
+import { localizePath } from '@/i18n/utils';
+import { formatMoney } from '@/lib/format';
+import { ShoppingBag, Search, User } from '@lucide/astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const otherLocale: Locale = locale === 'fr' ? 'en' : 'fr';
+---
+
+<BaseLayout locale={locale}>
+  <section class="mx-auto flex min-h-svh max-w-3xl flex-col items-center justify-center gap-6 px-5 text-center">
+    <p class="text-[11px] tracking-[0.12em] text-sale uppercase">{siteConfig.tagline[locale]}</p>
+    <h1 class="font-display text-5xl tracking-[-0.045em] md:text-7xl">{siteConfig.name}</h1>
+    <p class="font-serif text-2xl">Instrument Serif — {formatMoney(13300, locale)}</p>
+    <div class="flex items-center gap-4" aria-hidden="true">
+      <Search size={20} stroke-width={1} />
+      <User size={20} stroke-width={1} />
+      <ShoppingBag size={20} stroke-width={1} />
+    </div>
+    <a class="text-[11px] uppercase underline underline-offset-4" href={localizePath('/', otherLocale)}>
+      {otherLocale.toUpperCase()}
+    </a>
+  </section>
+</BaseLayout>

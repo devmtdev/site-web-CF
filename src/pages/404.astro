@@ -1,0 +1,19 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { defaultLocale } from '@/i18n/config';
+import { localizePath, t } from '@/i18n/utils';
+
+// Page statique unique servie pour toute URL inconnue, quelle que soit la langue.
+const locale = defaultLocale;
+---
+
+<BaseLayout locale={locale} title={t(locale, 'notFound.title')} noindex>
+  <section class="mx-auto flex min-h-[60svh] max-w-xl flex-col items-center justify-center gap-4 px-5 text-center">
+    <p class="font-serif text-7xl">404</p>
+    <h1 class="font-serif text-3xl">{t(locale, 'notFound.title')}</h1>
+    <p>{t(locale, 'notFound.text')}</p>
+    <a class="mt-2 text-[11px] uppercase underline underline-offset-4" href={localizePath('/', locale)}>
+      {t(locale, 'notFound.cta')}
+    </a>
+  </section>
+</BaseLayout>

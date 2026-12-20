@@ -1,0 +1,48 @@
+---
+import { siteConfig } from '@/config/site';
+import { defaultLocale, localeTags, locales, type Locale } from '@/i18n/config';
+import { alternatePaths, normalizePath } from '@/i18n/utils';
+
+interface Props {
+  title?: string;
+  description?: string;
+  locale: Locale;
+  image?: string;
+  type?: 'website' | 'article' | 'product';
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = siteConfig.description[Astro.props.locale],
+  locale,
+  image,
+  type = 'website',
+  noindex = false,
+} = Astro.props;
+
+const fullTitle = title
+  ? `${title} | ${siteConfig.name}`
+  : `${siteConfig.name} | ${siteConfig.tagline[locale]}`;
+const canonical = new URL(normalizePath(Astro.url.pathname), Astro.site);
+const alternates = alternatePaths(Astro.url.pathname);
+const imageUrl = image ? new URL(image, Astro.site).href : undefined;
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical.href} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+{locales.map((alt) => (
+  <link rel="alternate" hreflang={localeTags[alt]} href={new URL(alternates[alt], Astro.site).href} />
+))}
+<link rel="alternate" hreflang="x-default" href={new URL(alternates[defaultLocale], Astro.site).href} />
+
+<meta property="og:site_name" content={siteConfig.name} />
+<meta property="og:type" content={type} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical.href} />
+<meta property="og:locale" content={localeTags[locale].replace('-', '_')} />
+{imageUrl && <meta property="og:image" content={imageUrl} />}
+<meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
