@@ -18,6 +18,10 @@ export const siteConfig = {
   },
   /** Seuil de livraison offerte, en dinars. */
   freeShippingThreshold: 15000,
+  /** Livraison à domicile en dessous du seuil, en dinars. */
+  shippingHome: 800,
+  /** Livraison au bureau en dessous du seuil, en dinars. */
+  shippingDesk: 500,
   /** Boîte cadeau optionnelle, en dinars. */
   giftBoxPrice: 500,
   contact: {

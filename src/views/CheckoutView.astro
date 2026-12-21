@@ -1,6 +1,9 @@
 ---
 import Button from '@/components/ui/Button.astro';
 import Input from '@/components/ui/Input.astro';
+import Select from '@/components/ui/Select.astro';
+import { siteConfig } from '@/config/site';
+import { wilayas } from '@/data/wilayas';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import type { Locale } from '@/i18n/config';
 import { localizePath, t } from '@/i18n/utils';
@@ -10,12 +13,16 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const wilayaOptions = wilayas.map((name) => ({ value: name, label: name }));
 ---
 
 <BaseLayout locale={locale} title={t(locale, 'checkout.title')} noindex>
   <div
-    class="container-site grid items-start gap-12 py-10 md:grid-cols-[minmax(0,1fr)_22rem] md:py-14"
+    class="container-site grid items-start gap-12 py-10 md:grid-cols-[minmax(0,1fr)_24rem] md:py-14"
     data-checkout
+    data-shipping-home={siteConfig.shippingHome}
+    data-shipping-desk={siteConfig.shippingDesk}
+    data-shipping-free={siteConfig.freeShippingThreshold}
   >
     <div>
       <h1 class="heading-4">{t(locale, 'checkout.title')}</h1>
@@ -35,14 +42,17 @@ const { locale } = Astro.props;
             type="tel"
             label={t(locale, 'checkout.phone')}
             autocomplete="tel"
+            inputmode="tel"
             required
           />
           <Input
-            id="checkout-city"
-            name="city"
-            label={t(locale, 'checkout.city')}
-            autocomplete="address-level2"
-            required
+            id="checkout-phone-2"
+            name="phone2"
+            type="tel"
+            label={t(locale, 'checkout.phone2')}
+            hint={t(locale, 'checkout.optional')}
+            autocomplete="tel"
+            inputmode="tel"
           />
         </div>
         <Input
@@ -52,6 +62,40 @@ const { locale } = Astro.props;
           autocomplete="street-address"
           required
         />
+        <div class="grid gap-5 sm:grid-cols-2">
+          <Select
+            id="checkout-wilaya"
+            name="wilaya"
+            label={t(locale, 'checkout.wilaya')}
+            placeholder={t(locale, 'checkout.choose')}
+            options={wilayaOptions}
+            autocomplete="address-level1"
+            required
+          />
+          <Input
+            id="checkout-commune"
+            name="commune"
+            label={t(locale, 'checkout.commune')}
+            autocomplete="address-level2"
+            required
+          />
+        </div>
+        <fieldset class="checkout-delivery">
+          <legend class="field__label">
+            {t(locale, 'checkout.delivery')}
+            <span aria-hidden="true">*</span>
+          </legend>
+          <div class="mt-2 grid gap-2 sm:grid-cols-2">
+            <label class="checkout-choice">
+              <input type="radio" name="delivery" value="home" checked required />
+              <span>{t(locale, 'checkout.home')}</span>
+            </label>
+            <label class="checkout-choice">
+              <input type="radio" name="delivery" value="desk" required />
+              <span>{t(locale, 'checkout.desk')}</span>
+            </label>
+          </div>
+        </fieldset>
         <Button type="submit" data-checkout-submit>
           {t(locale, 'checkout.place')}
         </Button>
@@ -70,13 +114,24 @@ const { locale } = Astro.props;
         </a>
       </div>
     </div>
-    <aside class="border border-line p-5" data-checkout-summary>
-      <h2 class="subheading">{t(locale, 'checkout.summary')}</h2>
-      <div class="mt-4" data-checkout-lines></div>
-      <p class="mt-4 flex justify-between gap-3 border-t border-line pt-4">
-        <span>{t(locale, 'cart.total')}</span>
-        <strong data-checkout-total></strong>
-      </p>
+    <aside class="checkout-summary border border-line p-5" data-checkout-summary>
+      <p class="checkout-motto" lang="ar" dir="rtl">لأن الجودة لا تُضاهى</p>
+      <h2 class="subheading mt-4">{t(locale, 'checkout.summary')}</h2>
+      <div class="mt-4 grid gap-3" data-checkout-lines></div>
+      <dl class="checkout-totals">
+        <div>
+          <dt>{t(locale, 'checkout.subtotal')}</dt>
+          <dd data-checkout-subtotal></dd>
+        </div>
+        <div>
+          <dt>{t(locale, 'checkout.shipping')}</dt>
+          <dd data-checkout-shipping></dd>
+        </div>
+        <div class="checkout-totals__total">
+          <dt>{t(locale, 'cart.total')}</dt>
+          <dd data-checkout-total></dd>
+        </div>
+      </dl>
     </aside>
   </div>
 </BaseLayout>
@@ -95,8 +150,24 @@ const { locale } = Astro.props;
   const empty = root?.querySelector<HTMLElement>('[data-checkout-empty]');
   const summary = root?.querySelector<HTMLElement>('[data-checkout-summary]');
   const lines = root?.querySelector<HTMLElement>('[data-checkout-lines]');
-  const total = root?.querySelector<HTMLElement>('[data-checkout-total]');
+  const subtotalNode = root?.querySelector<HTMLElement>('[data-checkout-subtotal]');
+  const shippingNode = root?.querySelector<HTMLElement>('[data-checkout-shipping]');
+  const totalNode = root?.querySelector<HTMLElement>('[data-checkout-total]');
+
+  const homeFee = Number(root?.dataset.shippingHome ?? 0);
+  const deskFee = Number(root?.dataset.shippingDesk ?? 0);
+  const freeFrom = Number(root?.dataset.shippingFree ?? 0);
   let placed = false;
+
+  function deliveryMethod(): 'home' | 'desk' {
+    const selected = form?.querySelector<HTMLInputElement>('input[name="delivery"]:checked');
+    return selected?.value === 'desk' ? 'desk' : 'home';
+  }
+
+  function shippingFee(subtotal: number): number {
+    if (subtotal <= 0 || subtotal >= freeFrom) return 0;
+    return deliveryMethod() === 'desk' ? deskFee : homeFee;
+  }
 
   function render(): void {
     if (!root || placed) return;
@@ -107,21 +178,37 @@ const { locale } = Astro.props;
     form?.classList.toggle('hidden', isEmpty);
     empty?.classList.toggle('hidden', !isEmpty);
     summary?.classList.toggle('hidden', isEmpty);
-    if (!lines || !total) return;
+    if (!lines || !subtotalNode || !shippingNode || !totalNode) return;
+
     lines.innerHTML = cart.lines
       .map((line) => {
         const found = getCatalog().findVariant(line.variantId);
         if (!found) return '';
-        return `<p class="flex justify-between gap-3 py-2 text-xs uppercase"><span>${escapeHtml(found.product.title[locale])} × ${line.quantity}</span><span>${escapeHtml(formatMoney(found.variant.price * line.quantity, locale))}</span></p>`;
+        const photo = found.product.images[0]
+          ? `<img src="${escapeHtml(found.product.images[0])}" alt="" />`
+          : '';
+        const amount = found.variant.price * line.quantity;
+        return `<article class="checkout-line">${photo}<div><p class="checkout-line__title">${escapeHtml(found.product.title[locale])}</p><p class="checkout-line__meta">${escapeHtml(t(locale, 'cart.size', { size: found.variant.size }))} · × ${line.quantity}</p></div><p>${escapeHtml(formatMoney(amount, locale))}</p></article>`;
       })
       .join('');
-    total.textContent = formatMoney(totals.total, locale);
+
+    const goods = totals.subtotal + totals.gift;
+    const shipping = shippingFee(totals.subtotal);
+    subtotalNode.textContent = formatMoney(goods, locale);
+    shippingNode.textContent =
+      shipping === 0 ? t(locale, 'checkout.shippingFree') : formatMoney(shipping, locale);
+    totalNode.textContent = formatMoney(goods + shipping, locale);
   }
+
+  form?.addEventListener('change', (event) => {
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.name === 'delivery') render();
+  });
 
   form?.addEventListener('submit', (event) => {
     event.preventDefault();
     const locale = localeFromLanguage(document.documentElement.lang);
-    const fields = [...form.querySelectorAll<HTMLInputElement>('input.input')];
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input.input, select.input')];
     for (const field of fields) {
       const error = document.getElementById(`${field.id}-error`);
       const valid = field.checkValidity();

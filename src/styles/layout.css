@@ -823,6 +823,17 @@ html.is-loading {
   background: var(--color-line);
 }
 
+.pdp-service {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1.25rem;
+  font-size: var(--text-sm);
+}
+
+.pdp-service a {
+  text-underline-offset: 0.15em;
+}
+
 .pdp-look {
   display: grid;
   grid-template-columns: 5.5rem 1fr;
@@ -1375,6 +1386,94 @@ html.is-loading {
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
+}
+
+.checkout-delivery {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.checkout-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--color-line);
+  cursor: pointer;
+}
+
+.checkout-choice:has(input:checked) {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-cream);
+}
+
+.checkout-choice input {
+  margin: 0;
+  accent-color: currentColor;
+}
+
+.checkout-summary {
+  position: sticky;
+  top: calc(var(--header-stack) + 1rem);
+}
+
+.checkout-motto {
+  margin: 0;
+  font-family: 'Segoe UI', 'Noto Naskh Arabic', Tahoma, sans-serif;
+  font-size: 1.35rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.checkout-line {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.checkout-line img {
+  width: 4.25rem;
+  height: 5.4rem;
+  object-fit: cover;
+  background: var(--color-sand);
+}
+
+.checkout-line__title {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-card);
+  text-transform: uppercase;
+}
+
+.checkout-line__meta {
+  margin-top: 0.2rem;
+  font-size: var(--text-xs);
+  opacity: 0.7;
+}
+
+.checkout-totals {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.checkout-totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: var(--text-sm);
+}
+
+.checkout-totals__total {
+  margin-top: 0.25rem;
+  font-size: var(--text-md);
+  font-weight: 700;
 }
 
 .cart-empty {

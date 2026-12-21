@@ -183,6 +183,15 @@ const schema = {
         </p>
       </form>
 
+      <ul class="pdp-service">
+        <li>{fr ? 'Possibilité de remboursement' : 'Refunds available'}</li>
+        <li>{fr ? 'Possibilité d’échange' : 'Exchanges available'}</li>
+        <li>
+          {fr ? 'Service client : ' : 'Customer service: '}
+          <a href="tel:0660825188">0660 82 51 88</a>
+        </li>
+      </ul>
+
       <div class="mt-8">
         <Accordion title={fr ? 'Description' : 'Description'} open>
           <p>{product.description[locale]}</p>
