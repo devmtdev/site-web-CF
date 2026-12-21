@@ -1,0 +1,39 @@
+---
+import { ChevronLeft, ChevronRight } from '@lucide/astro';
+import { getAnnouncements } from '@/config/announcements';
+import IconButton from '@/components/ui/IconButton.astro';
+import type { Locale } from '@/i18n/config';
+import { localizePath, t } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const items = getAnnouncements(locale);
+---
+
+<div class="announcement" data-announcement>
+  <IconButton label={t(locale, 'announcement.previous')} data-announcement-prev>
+    <ChevronLeft size={16} stroke-width={1} aria-hidden="true" />
+  </IconButton>
+  <div class="announcement__viewport" aria-live="off" aria-label={t(locale, 'announcement.label')}>
+    {items.map((item, index) => (
+      <p class="announcement__slide" data-slide hidden={index !== 0}>
+        <span>{item.text}</span>
+        {item.href && item.link && (
+          <a class="link-underline" href={localizePath(item.href, locale)}>
+            {item.link}
+          </a>
+        )}
+      </p>
+    ))}
+  </div>
+  <IconButton label={t(locale, 'announcement.next')} data-announcement-next>
+    <ChevronRight size={16} stroke-width={1} aria-hidden="true" />
+  </IconButton>
+</div>
+
+<script>
+  import '@/scripts/layout/announcement';
+</script>

@@ -1,0 +1,88 @@
+---
+import Button from '@/components/ui/Button.astro';
+import Input from '@/components/ui/Input.astro';
+import PageIntro from '@/components/layout/PageIntro.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { Locale } from '@/i18n/config';
+import { localizePath, t } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout locale={locale} title={t(locale, 'account.title')} noindex>
+  <PageIntro
+    title={t(locale, 'account.title')}
+    lede={t(locale, 'account.demo')}
+    items={[
+      { label: t(locale, 'breadcrumb.home'), href: localizePath('/', locale) },
+      { label: t(locale, 'account.title') },
+    ]}
+  />
+  <form
+    class="container-site grid max-w-md gap-5 py-10"
+    data-login
+    data-account={localizePath('/account', locale)}
+    novalidate
+  >
+    <Input
+      id="login-email"
+      name="email"
+      type="email"
+      label={t(locale, 'account.email')}
+      autocomplete="username"
+      required
+    />
+    <Input
+      id="login-password"
+      name="password"
+      type="password"
+      label={t(locale, 'account.password')}
+      autocomplete="current-password"
+      required
+      minlength={4}
+    />
+    <Button type="submit">{t(locale, 'account.submit')}</Button>
+    <p class="hidden text-base" data-login-done></p>
+  </form>
+</BaseLayout>
+
+<script>
+  import { localeFromLanguage, t } from '@/i18n/utils';
+  import { getSession, setSession } from '@/scripts/account/session';
+  import { showToast } from '@/scripts/ui/toast';
+
+  const form = document.querySelector<HTMLFormElement>('[data-login]');
+  const done = form?.querySelector<HTMLElement>('[data-login-done]');
+  const existing = getSession();
+  if (existing && done && form) {
+    form
+      .querySelectorAll(':scope > :not([data-login-done])')
+      .forEach((field) => field.setAttribute('hidden', ''));
+    done.hidden = false;
+    done.textContent = t(localeFromLanguage(document.documentElement.lang), 'account.welcome', {
+      email: existing,
+    });
+  }
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const email = form.querySelector<HTMLInputElement>('#login-email');
+    const password = form.querySelector<HTMLInputElement>('#login-password');
+    if (!email?.checkValidity()) {
+      email?.focus();
+      email?.setAttribute('aria-invalid', 'true');
+      return;
+    }
+    if (!password?.checkValidity()) {
+      password?.focus();
+      return;
+    }
+    setSession(email.value.trim());
+    const locale = localeFromLanguage(document.documentElement.lang);
+    showToast(t(locale, 'account.welcome', { email: email.value.trim() }), { variant: 'success' });
+    window.location.assign(form.dataset.account || '/');
+  });
+</script>

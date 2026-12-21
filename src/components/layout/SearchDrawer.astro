@@ -1,0 +1,65 @@
+---
+import { Search, X } from '@lucide/astro';
+import IconButton from '@/components/ui/IconButton.astro';
+import { popularSearches } from '@/config/search';
+import type { Locale } from '@/i18n/config';
+import { localizePath, t } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const action = localizePath('/search', locale);
+---
+
+<cf-dialog id="search-drawer" class="contents">
+  <dialog class="dialog" data-placement="right" aria-labelledby="search-drawer-title">
+    <div class="dialog__overlay" aria-hidden="true"></div>
+    <div class="dialog__panel">
+      <h2 id="search-drawer-title" class="sr-only">
+        {t(locale, 'search.title')}
+      </h2>
+      <header class="dialog__header">
+        <Search size={18} stroke-width={1} aria-hidden="true" />
+        <form class="min-w-0 flex-1" action={action} method="get" role="search">
+          <label class="sr-only" for="search-input">
+            {t(locale, 'nav.search')}
+          </label>
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            name="q"
+            placeholder={t(locale, 'search.placeholder')}
+            autocomplete="off"
+            enterkeyhint="search"
+          />
+        </form>
+        <IconButton label={t(locale, 'ui.close')} data-dialog-close>
+          <X size={18} stroke-width={1} aria-hidden="true" />
+        </IconButton>
+      </header>
+      <div class="dialog__body">
+        <div class="p-gutter" data-search-idle>
+          <p class="subheading opacity-50">{t(locale, 'search.popular')}</p>
+          <ul class="mt-4 grid">
+            {popularSearches[locale].map((term) => (
+              <li>
+                <a class="search-collection heading-6" href={`${action}?q=${encodeURIComponent(term)}`}>
+                  {term}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="px-gutter pt-4" data-search-active hidden></div>
+      </div>
+    </div>
+  </dialog>
+</cf-dialog>
+
+<script>
+  import '@/scripts/layout/search';
+  import '@/scripts/ui/dialog';
+</script>

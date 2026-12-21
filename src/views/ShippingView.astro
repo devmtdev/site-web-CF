@@ -1,0 +1,62 @@
+---
+import PageIntro from '@/components/layout/PageIntro.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteConfig } from '@/config/site';
+import type { Locale } from '@/i18n/config';
+import { formatMoney } from '@/lib/format';
+import { localizePath, t } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const amount = formatMoney(siteConfig.freeShippingThreshold, locale);
+const blocks = {
+  fr: [
+    {
+      title: 'Livraison offerte',
+      text: `Dès ${amount} en Algérie. En dessous, la livraison est calculée au paiement, selon la wilaya.`,
+    },
+    { title: 'Délais', text: 'Expédition sous 24 à 48 heures ouvrées, puis 2 à 5 jours pour la livraison.' },
+    {
+      title: 'Retours',
+      text: '30 jours pour changer d’avis. L’article doit être non porté, avec ses étiquettes. Le retour est offert.',
+    },
+    {
+      title: 'Échanges',
+      text: 'Un échange de taille se fait sur demande via la page Contact, dans la limite du stock.',
+    },
+  ],
+  en: [
+    {
+      title: 'Free shipping',
+      text: `From ${amount} within Algeria. Below that, shipping is calculated at checkout, by region.`,
+    },
+    { title: 'Timing', text: 'Dispatched within 24 to 48 working hours, then 2 to 5 days in transit.' },
+    {
+      title: 'Returns',
+      text: '30 days to change your mind. The item must be unworn, with its tags. Returns are free.',
+    },
+    { title: 'Exchanges', text: 'A size exchange can be requested from the Contact page, subject to stock.' },
+  ],
+}[locale];
+---
+
+<BaseLayout locale={locale} title={t(locale, 'shipping.title')}>
+  <PageIntro
+    title={t(locale, 'shipping.title')}
+    items={[
+      { label: t(locale, 'breadcrumb.home'), href: localizePath('/', locale) },
+      { label: t(locale, 'shipping.title') },
+    ]}
+  />
+  <div class="container-site grid max-w-3xl gap-8 py-10">
+    {blocks.map((block) => (
+      <section>
+        <h2 class="heading-6">{block.title}</h2>
+        <p class="mt-2 max-w-2xl text-base">{block.text}</p>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

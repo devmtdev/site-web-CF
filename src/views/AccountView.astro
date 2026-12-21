@@ -1,0 +1,53 @@
+---
+import PageIntro from '@/components/layout/PageIntro.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { Locale } from '@/i18n/config';
+import { localizePath, t } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const login = localizePath('/account/login', locale);
+---
+
+<BaseLayout locale={locale} title={t(locale, 'account.title')} noindex>
+  <PageIntro
+    title={t(locale, 'account.title')}
+    items={[
+      { label: t(locale, 'breadcrumb.home'), href: localizePath('/', locale) },
+      { label: t(locale, 'account.title') },
+    ]}
+  />
+  <div class="container-site py-10" data-account>
+    <p class="text-base" data-account-text>
+      {t(locale, 'account.guest')}
+    </p>
+    <a class="btn mt-6" data-account-login href={login} hidden>
+      {t(locale, 'account.submit')}
+    </a>
+    <button type="button" class="btn btn--outline mt-6" data-account-logout hidden>
+      {t(locale, 'account.logout')}
+    </button>
+  </div>
+</BaseLayout>
+
+<script>
+  import { localeFromLanguage, t } from '@/i18n/utils';
+  import { clearSession, getSession } from '@/scripts/account/session';
+
+  const root = document.querySelector<HTMLElement>('[data-account]');
+  const text = root?.querySelector<HTMLElement>('[data-account-text]');
+  const login = root?.querySelector<HTMLElement>('[data-account-login]');
+  const logout = root?.querySelector<HTMLButtonElement>('[data-account-logout]');
+  const email = getSession();
+  const locale = localeFromLanguage(document.documentElement.lang);
+  if (text) text.textContent = email ? t(locale, 'account.welcome', { email }) : t(locale, 'account.guest');
+  if (email) logout?.removeAttribute('hidden');
+  else login?.removeAttribute('hidden');
+  logout?.addEventListener('click', () => {
+    clearSession();
+    window.location.reload();
+  });
+</script>

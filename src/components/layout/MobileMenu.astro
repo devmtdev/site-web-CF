@@ -1,0 +1,51 @@
+---
+import SocialLinks from '@/components/layout/SocialLinks.astro';
+import { mainNavigation, utilityNavigation } from '@/config/navigation';
+import type { Locale } from '@/i18n/config';
+import { localizePath, stripLocale } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const current = stripLocale(Astro.url.pathname);
+const other: Locale = locale === 'fr' ? 'en' : 'fr';
+---
+
+<div class="mobile-menu md:hidden" data-mobile-menu id="mobile-menu" hidden>
+  <div class="mobile-menu__panel">
+    <ul>
+      {
+        mainNavigation.map((entry) => (
+          <li>
+            <a class:list={['mobile-link', { 'text-sale': entry.highlight }]} href={localizePath(entry.href, locale)}>
+              {entry.label[locale]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <ul class="mobile-tools">
+      {
+        utilityNavigation.map((link) => (
+          <li>
+            <a class="link-animated" href={localizePath(link.href, locale)}>
+              {link.label[locale]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="mt-8 flex items-center justify-between gap-4">
+      <SocialLinks />
+      <a class="subheading link-animated" href={localizePath(current, other)}>
+        {other === 'fr' ? 'Français' : 'English'}
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '@/scripts/layout/mobile-menu';
+</script>

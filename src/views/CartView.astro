@@ -1,0 +1,31 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { Locale } from '@/i18n/config';
+import { t } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout locale={locale} title={t(locale, 'nav.cart')} noindex>
+  <div class="container-site py-10 md:py-14">
+    <h1 class="heading-4" data-cart-heading>
+      {t(locale, 'nav.cart')}
+    </h1>
+    <div class="mt-8 grid items-start gap-10 md:grid-cols-[minmax(0,1fr)_22rem]">
+      <div>
+        <div data-cart-lines></div>
+        <div data-cart-extra></div>
+        <div data-cart-options></div>
+      </div>
+      <aside
+        class="border border-line p-5 md:sticky md:top-[calc(var(--header-stack)+1rem)]"
+        data-cart-summary
+        hidden
+      ></aside>
+    </div>
+  </div>
+</BaseLayout>

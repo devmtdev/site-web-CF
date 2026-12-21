@@ -48,7 +48,7 @@ export default defineConfig({
 
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/styleguide'),
+      filter: (page) => !/\/(styleguide|cart|checkout|search|account)(\/|$)/.test(new URL(page).pathname),
       i18n: {
         defaultLocale: 'fr',
         locales: { fr: 'fr-DZ', en: 'en' },

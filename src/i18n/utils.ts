@@ -5,6 +5,11 @@ export function resolveLocale(value: string | undefined): Locale {
   return isLocale(value) ? value : defaultLocale;
 }
 
+/** `fr-DZ` → `fr`, `en-US` → `en`. Sert aux scripts qui lisent `<html lang>`. */
+export function localeFromLanguage(language: string | undefined): Locale {
+  return language?.toLowerCase().startsWith('en') ? 'en' : defaultLocale;
+}
+
 /** Traduit une clé ; `{name}` dans le libellé est remplacé par `params.name`. */
 export function t(locale: Locale, key: UiKey, params?: Record<string, string | number>): string {
   const template = ui[locale][key];

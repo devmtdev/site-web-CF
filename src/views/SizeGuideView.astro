@@ -1,0 +1,62 @@
+---
+import PageIntro from '@/components/layout/PageIntro.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { Locale } from '@/i18n/config';
+import { localizePath, t } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const rows = [
+  ['XS', '80', '62', '88'],
+  ['S', '84', '66', '92'],
+  ['M', '90', '72', '98'],
+  ['L', '96', '78', '104'],
+  ['XL', '104', '86', '112'],
+];
+const heads =
+  locale === 'fr' ? ['Taille', 'Poitrine', 'Taille', 'Hanches'] : ['Size', 'Bust', 'Waist', 'Hips'];
+const note =
+  locale === 'fr'
+    ? 'Mesures du corps en centimètres. Entre deux tailles, prenez la plus petite : les coupes sont amples.'
+    : 'Body measurements in centimetres. Between two sizes, take the smaller one: the cuts are relaxed.';
+---
+
+<BaseLayout locale={locale} title={t(locale, 'size.title')}>
+  <PageIntro
+    title={t(locale, 'size.title')}
+    lede={note}
+    items={[
+      { label: t(locale, 'breadcrumb.home'), href: localizePath('/', locale) },
+      { label: t(locale, 'size.title') },
+    ]}
+  />
+  <div class="container-site max-w-3xl py-10">
+    <table class="w-full border-collapse text-sm">
+      <thead>
+        <tr>
+          {heads.map((head) => (
+            <th class="border border-line px-3 py-2 text-left font-medium">{head}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            {row.map((cell) => (
+              <td class="border border-line px-3 py-2">{cell}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <h2 class="heading-6 mt-10">{locale === 'fr' ? 'Hijabs' : 'Hijabs'}</h2>
+    <p class="mt-2 max-w-2xl text-base">
+      {locale === 'fr'
+        ? '160 cm convient à un nouage court, 180 cm au porté classique, 200 cm aux drapés plus couvrants.'
+        : '160 cm suits a short wrap, 180 cm a classic drape, and 200 cm a more covering style.'}
+    </p>
+  </div>
+</BaseLayout>

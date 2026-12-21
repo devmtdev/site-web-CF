@@ -1,0 +1,101 @@
+---
+import mark from './logo-mark.svg?raw';
+import { resolveLocale, t } from '@/i18n/utils';
+
+const locale = resolveLocale(Astro.currentLocale);
+---
+
+<script is:inline>
+  try {
+    if (sessionStorage.getItem('cf-loader') === '1') {
+      document.documentElement.classList.add('loader-skip');
+    } else {
+      document.documentElement.classList.add('is-loading');
+    }
+  } catch {
+    document.documentElement.classList.add('is-loading');
+  }
+</script>
+
+<noscript>
+  <style>
+    .loader { display: none !important; }
+  </style>
+</noscript>
+
+<div class="loader" data-loader role="status" aria-live="polite" aria-label={t(locale, 'ui.loading')}>
+  <div class="loader__mark" set:html={mark} />
+</div>
+
+<script>
+  const root = document.documentElement;
+  const loader = document.querySelector<HTMLElement>('[data-loader]');
+
+  const release = () => {
+    root.classList.remove('is-loading');
+    loader?.remove();
+  };
+
+  if (!loader || root.classList.contains('loader-skip')) {
+    release();
+  } else {
+    try {
+      sessionStorage.setItem('cf-loader', '1');
+    } catch {
+      /* navigation privée : l'écran se rejoue */
+    }
+
+    const paths = [...(loader.querySelectorAll('path') ?? [])];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // C, puis le &, puis le F : barre haute (le trait coupé), hampe, barre médiane.
+    const durations = [1050, 560, 460, 640, 500];
+    const sequence = [0, 2, 1, 4, 3].flatMap((index, order) => {
+      const path = paths[index];
+      return path ? [{ path, duration: durations[order] ?? 500, delay: 0 }] : [];
+    });
+
+    const finish = () => {
+      loader.classList.add('is-done');
+      window.setTimeout(release, 480);
+    };
+
+    if (reduce || sequence.length === 0) {
+      loader.classList.add('is-filled');
+      window.setTimeout(finish, 320);
+    } else {
+      try {
+        let delay = 90;
+        let lastInk = 0;
+        for (const step of sequence) {
+          const length = step.path.getTotalLength();
+          const start = delay;
+          step.path.style.strokeDasharray = `${length}`;
+          step.path.style.strokeDashoffset = `${length}`;
+          step.delay = start;
+          const inkAt = start + step.duration + 40;
+          lastInk = Math.max(lastInk, inkAt);
+          window.setTimeout(() => {
+            step.path.style.strokeDasharray = 'none';
+            step.path.style.stroke = 'none';
+            step.path.style.fill = 'currentColor';
+          }, inkAt);
+          delay += Math.round(step.duration * 0.56);
+        }
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            for (const step of sequence) {
+              step.path.style.transition = `stroke-dashoffset ${step.duration}ms cubic-bezier(0.42, 0, 0.2, 1) ${step.delay}ms`;
+              step.path.style.strokeDashoffset = '0';
+            }
+          });
+        });
+
+        window.setTimeout(finish, lastInk + 680);
+      } catch {
+        loader.classList.add('is-filled');
+        finish();
+      }
+    }
+  }
+</script>

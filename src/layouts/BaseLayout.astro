@@ -1,4 +1,7 @@
 ---
+import Loader from '@/components/brand/Loader.astro';
+import SiteFooter from '@/components/layout/SiteFooter.astro';
+import SiteHeader from '@/components/layout/SiteHeader.astro';
 import SeoHead from '@/components/seo/SeoHead.astro';
 import Toaster from '@/components/ui/Toaster.astro';
 import { localeTags, type Locale } from '@/i18n/config';
@@ -12,9 +15,11 @@ interface Props {
   image?: string;
   type?: 'website' | 'article' | 'product';
   noindex?: boolean;
+  /** Transparent au-dessus d'un hero sombre, solide dès le scroll. */
+  header?: 'solid' | 'transparent';
 }
 
-const { locale, ...seo } = Astro.props;
+const { locale, header = 'solid', ...seo } = Astro.props;
 ---
 
 <!doctype html>
@@ -30,17 +35,18 @@ const { locale, ...seo } = Astro.props;
     <slot name="head" />
   </head>
   <body>
+    <Loader />
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:bg-cream focus:px-4 focus:py-3 focus:subheading"
     >
       {t(locale, 'a11y.skipToContent')}
     </a>
-    <slot name="header" />
+    <SiteHeader locale={locale} mode={header} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <slot name="footer" />
+    <SiteFooter locale={locale} />
     <Toaster />
   </body>
 </html>

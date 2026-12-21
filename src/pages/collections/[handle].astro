@@ -1,0 +1,15 @@
+---
+import CollectionView from '@/views/CollectionView.astro';
+import { getCatalog } from '@/services/catalog';
+
+export function getStaticPaths() {
+  return getCatalog()
+    .listCollections()
+    .map((collection) => ({ params: { handle: collection.handle } }));
+}
+
+const handle = Astro.params.handle;
+if (!handle) throw new Error('handle manquant');
+---
+
+<CollectionView locale="fr" handle={handle} />

@@ -1,0 +1,68 @@
+---
+import PageIntro from '@/components/layout/PageIntro.astro';
+import Accordion from '@/components/ui/Accordion.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { Locale } from '@/i18n/config';
+import { localizePath, t } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const questions = {
+  fr: [
+    {
+      q: 'Quels sont les délais de livraison ?',
+      a: 'En Algérie, comptez 2 à 5 jours ouvrés après l’expédition. La livraison est offerte dès 15 000 DA.',
+    },
+    {
+      q: 'Puis-je retourner un article ?',
+      a: 'Oui, sous 30 jours, s’il n’a pas été porté et qu’il est dans son état d’origine. Le retour est offert.',
+    },
+    {
+      q: 'Les tailles sont-elles grandes ?',
+      a: 'Les robes et abayas tombent amplement. En cas de doute entre deux tailles, prenez la plus petite. Le guide des tailles détaille les mesures.',
+    },
+    {
+      q: 'Les hijabs sont-ils opaques ?',
+      a: 'Oui. Le modal, le jersey et le crêpe sont portés seuls. La mousseline, plus légère, se porte doublée ou avec un sous-hijab.',
+    },
+  ],
+  en: [
+    {
+      q: 'How long does delivery take?',
+      a: 'Within Algeria, allow 2 to 5 working days after dispatch. Shipping is free from DA 15,000.',
+    },
+    {
+      q: 'Can I return an item?',
+      a: 'Yes, within 30 days, if it has not been worn and is in its original condition. Returns are free.',
+    },
+    {
+      q: 'Do the sizes run large?',
+      a: 'Dresses and abayas fall loosely. If you are between two sizes, take the smaller one. The size guide lists the measurements.',
+    },
+    {
+      q: 'Are the hijabs opaque?',
+      a: 'Yes. Modal, jersey and crepe are worn on their own. Chiffon is lighter and is worn doubled or with an undercap.',
+    },
+  ],
+}[locale];
+---
+
+<BaseLayout locale={locale} title={t(locale, 'faq.title')}>
+  <PageIntro
+    title={t(locale, 'faq.title')}
+    items={[
+      { label: t(locale, 'breadcrumb.home'), href: localizePath('/', locale) },
+      { label: t(locale, 'faq.title') },
+    ]}
+  />
+  <div class="container-site max-w-3xl py-10">
+    {questions.map((item, index) => (
+      <Accordion title={item.q} group="faq" open={index === 0}>
+        <p>{item.a}</p>
+      </Accordion>
+    ))}
+  </div>
+</BaseLayout>

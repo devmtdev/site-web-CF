@@ -1,0 +1,83 @@
+---
+import PageIntro from '@/components/layout/PageIntro.astro';
+import Button from '@/components/ui/Button.astro';
+import Input from '@/components/ui/Input.astro';
+import Textarea from '@/components/ui/Textarea.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteConfig } from '@/config/site';
+import type { Locale } from '@/i18n/config';
+import { localizePath, t } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout locale={locale} title={t(locale, 'contact.title')}>
+  <PageIntro
+    title={t(locale, 'contact.title')}
+    lede={t(locale, 'contact.lede')}
+    items={[
+      { label: t(locale, 'breadcrumb.home'), href: localizePath('/', locale) },
+      { label: t(locale, 'contact.title') },
+    ]}
+  />
+  <div class="container-site grid gap-10 py-10 md:grid-cols-[minmax(0,1fr)_16rem]">
+    <form class="grid max-w-xl gap-5" data-contact novalidate>
+      <Input id="contact-name" name="name" label={t(locale, 'contact.name')} autocomplete="name" required />
+      <Input
+        id="contact-email"
+        name="email"
+        type="email"
+        label={t(locale, 'contact.email')}
+        autocomplete="email"
+        required
+      />
+      <Textarea
+        id="contact-message"
+        name="message"
+        label={t(locale, 'contact.message')}
+        required
+        minlength={10}
+        rows={6}
+      />
+      <Button type="submit">{t(locale, 'contact.send')}</Button>
+    </form>
+    <p class="text-base">
+      <a class="link-underline" href={`mailto:${siteConfig.contact.email}`}>
+        {siteConfig.contact.email}
+      </a>
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { localeFromLanguage, t } from '@/i18n/utils';
+  import { showToast } from '@/scripts/ui/toast';
+
+  document.querySelector('[data-contact]')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!(form instanceof HTMLFormElement)) return;
+    const invalid = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.input')].find(
+      (field) => !field.checkValidity(),
+    );
+    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.input').forEach((field) => {
+      const error = document.getElementById(`${field.id}-error`);
+      const valid = field.checkValidity();
+      field.setAttribute('aria-invalid', String(!valid));
+      if (error) {
+        error.hidden = valid;
+        error.textContent = valid ? '' : field.validationMessage;
+      }
+    });
+    if (invalid) {
+      invalid.focus();
+      return;
+    }
+    form.reset();
+    showToast(t(localeFromLanguage(document.documentElement.lang), 'contact.sent'), { variant: 'success' });
+  });
+</script>

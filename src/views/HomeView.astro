@@ -1,32 +1,178 @@
 ---
-// Vue provisoire de vérification de la phase 2, remplacée par la page d'accueil en phase 5.
+import ProductCard from '@/components/product/ProductCard.astro';
+import Carousel from '@/components/ui/Carousel.astro';
+import CarouselItem from '@/components/ui/CarouselItem.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { siteConfig } from '@/config/site';
 import type { Locale } from '@/i18n/config';
 import { localizePath } from '@/i18n/utils';
-import { formatMoney } from '@/lib/format';
-import { ShoppingBag, Search, User } from '@lucide/astro';
+import { getCatalog } from '@/services/catalog';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
-const otherLocale: Locale = locale === 'fr' ? 'en' : 'fr';
+const catalog = getCatalog();
+const copy = {
+  fr: {
+    eyebrow: 'Nouvelle sélection',
+    cta: 'Voir la pièce',
+    categories: 'Par catégorie',
+    news: 'Nouveautés',
+    allNews: 'Toutes les nouveautés',
+    sale: 'Promos',
+    saleCta: 'Voir les promos',
+    stories: 'À porter maintenant',
+  },
+  en: {
+    eyebrow: 'New edit',
+    cta: 'View the piece',
+    categories: 'Shop by category',
+    news: 'New in',
+    allNews: 'All new arrivals',
+    sale: 'Sale',
+    saleCta: 'Shop the sale',
+    stories: 'Wear it now',
+  },
+}[locale];
+
+const slides = ['manteaux', 'trenchs', 'robes']
+  .map((handle) => catalog.productsInCollection(handle)[0])
+  .filter((product) => product != null);
+const categories = ['manteaux', 'trenchs', 'robes', 'pulls', 'pantalons', 'jupes', 'ensembles', 'blazers']
+  .map((handle) => {
+    const collection = catalog.getCollection(handle);
+    const cover = catalog.productsInCollection(handle)[0]?.images[0];
+    return collection && cover ? { collection, cover } : null;
+  })
+  .filter((item) => item != null);
+const newest = catalog.productsInCollection('nouveautes').slice(0, 10);
+const sale = catalog.productsInCollection('soldes');
+const stories = ['robes', 'ensembles', 'manteaux']
+  .map((handle) => {
+    const collection = catalog.getCollection(handle);
+    const product = catalog.productsInCollection(handle)[0];
+    return collection && product ? { collection, product } : null;
+  })
+  .filter((item) => item != null);
 ---
 
-<BaseLayout locale={locale}>
-  <section class="mx-auto flex min-h-svh max-w-3xl flex-col items-center justify-center gap-6 px-5 text-center">
-    <p class="text-[11px] tracking-[0.12em] text-sale uppercase">{siteConfig.tagline[locale]}</p>
-    <h1 class="font-display text-5xl tracking-[-0.045em] md:text-7xl">{siteConfig.name}</h1>
-    <p class="font-serif text-2xl">Instrument Serif — {formatMoney(13300, locale)}</p>
-    <div class="flex items-center gap-4" aria-hidden="true">
-      <Search size={20} stroke-width={1} />
-      <User size={20} stroke-width={1} />
-      <ShoppingBag size={20} stroke-width={1} />
+<BaseLayout locale={locale} header="transparent">
+  <section class="hero pull-under-header" data-hero aria-roledescription="carousel">
+    {
+      slides.map((product, index) => (
+        <a
+          class:list={['hero__slide', { 'is-active': index === 0 }]}
+          href={localizePath(`/products/${product.handle}`, locale)}
+        >
+          <img src={product.images[0]} alt="" />
+          <span class="hero__content">
+            <span class="subheading">{copy.eyebrow}</span>
+            <span class="hero-title">{product.title[locale]}</span>
+            <span class="text-xs uppercase underline underline-offset-4">{copy.cta}</span>
+          </span>
+        </a>
+      ))
+    }
+    <div class="hero__nav">
+      <button type="button" class="icon-btn" data-hero-prev aria-label={locale === 'fr' ? 'Précédent' : 'Previous'}>‹</button>
+      <button type="button" class="icon-btn" data-hero-next aria-label={locale === 'fr' ? 'Suivant' : 'Next'}>›</button>
     </div>
-    <a class="text-[11px] uppercase underline underline-offset-4" href={localizePath('/', otherLocale)}>
-      {otherLocale.toUpperCase()}
-    </a>
   </section>
+
+  <section class="py-14" aria-labelledby="home-categories">
+    <h2 id="home-categories" class="heading-5 container-site mb-6">{copy.categories}</h2>
+    <ul class="category-row">
+      {
+        categories.map(({ collection, cover }) => (
+          <li>
+            <a href={localizePath(`/collections/${collection.handle}`, locale)}>
+              <img src={cover} alt="" />
+              <span>{collection.title[locale]}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="pb-16" aria-labelledby="home-news">
+    <div class="container-site mb-6 flex items-end justify-between gap-4">
+      <h2 id="home-news" class="heading-5">{copy.news}</h2>
+      <a class="link-animated text-xs uppercase" href={localizePath('/collections/nouveautes', locale)}>{copy.allNews}</a>
+    </div>
+    <Carousel label={copy.news} perView={{ base: 2.15, sm: 3, md: 4 }} gap="1px" progress arrowTop="38%">
+      {
+        newest.map((product) => (
+          <CarouselItem>
+            <ProductCard product={product} locale={locale} />
+          </CarouselItem>
+        ))
+      }
+    </Carousel>
+  </section>
+
+  {
+    sale[0] && (
+      <a class="band" href={localizePath('/collections/soldes', locale)}>
+        <img src={sale[0].images[0]} alt="" />
+        <span class="band__content">
+          <span class="subheading">{copy.sale}</span>
+          <span class="heading-3">{sale[0].title[locale]}</span>
+          <span class="text-xs uppercase underline underline-offset-4">{copy.saleCta}</span>
+        </span>
+      </a>
+    )
+  }
+
+  <section class="py-16" aria-labelledby="home-stories">
+    <h2 id="home-stories" class="heading-5 container-site mb-6">{copy.stories}</h2>
+    <div class="story-grid">
+      {
+        stories.map(({ collection, product }) => (
+          <article>
+            <a href={localizePath(`/collections/${collection.handle}`, locale)}>
+              <img src={product.images[0]} alt="" />
+              <span class="block px-gutter py-4 md:px-5">
+                <span class="heading-5 block">{collection.title[locale]}</span>
+                <span class="mt-2 block max-w-sm text-base">{collection.description[locale]}</span>
+                <span class="link-underline mt-3 inline-block text-xs uppercase">{copy.cta}</span>
+              </span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  {
+    sale.length > 1 && (
+      <section class="pb-16" aria-labelledby="home-sale">
+        <h2 id="home-sale" class="heading-5 container-site mb-6">{copy.sale}</h2>
+        <ul class="grid grid-cols-2 border-t border-line md:grid-cols-4">
+          {sale.slice(0, 4).map((product) => (
+            <li class="border-e border-b border-line">
+              <ProductCard product={product} locale={locale} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 </BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-hero]');
+  const slides = root ? [...root.querySelectorAll<HTMLElement>('.hero__slide')] : [];
+  if (root && slides.length > 1) {
+    let index = 0;
+    const show = (next: number) => {
+      slides[index]?.classList.remove('is-active');
+      index = (next + slides.length) % slides.length;
+      slides[index]?.classList.add('is-active');
+    };
+    root.querySelector('[data-hero-prev]')?.addEventListener('click', () => show(index - 1));
+    root.querySelector('[data-hero-next]')?.addEventListener('click', () => show(index + 1));
+    window.setInterval(() => show(index + 1), 6000);
+  }
+</script>

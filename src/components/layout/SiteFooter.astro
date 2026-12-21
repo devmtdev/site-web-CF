@@ -1,0 +1,167 @@
+---
+import { Mail, RefreshCw, Ruler, Truck } from '@lucide/astro';
+import SocialLinks from '@/components/layout/SocialLinks.astro';
+import Accordion from '@/components/ui/Accordion.astro';
+import { siteConfig } from '@/config/site';
+import type { Locale } from '@/i18n/config';
+import { formatMoney } from '@/lib/format';
+import { localizePath, t } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const amount = formatMoney(siteConfig.freeShippingThreshold, locale);
+const copy = {
+  fr: {
+    ship: 'Livraison offerte',
+    shipText: `Dès ${amount} en Algérie.`,
+    returns: 'Retours 30 jours',
+    returnsText: 'Article non porté, retours offerts.',
+    care: 'On vous répond',
+    careText: 'Une question taille ou commande.',
+    fit: 'Le bon tombé',
+    fitText: 'Le guide des tailles est là pour ça.',
+    careTitle: 'Service',
+    brandTitle: 'La boutique',
+    newsTitle: 'La lettre',
+    newsText: 'Les arrivages et les promos, de temps en temps.',
+    email: 'E-mail',
+    send: 'S’inscrire',
+    sent: 'Inscription enregistrée (démonstration).',
+    about:
+      'CF Boutique réunit manteaux, robes, mailles et ensembles dans une allure classy, pensée pour être portée longtemps.',
+    rights: `© ${new Date().getFullYear()} ${siteConfig.name}`,
+  },
+  en: {
+    ship: 'Free shipping',
+    shipText: `From ${amount} within Algeria.`,
+    returns: '30-day returns',
+    returnsText: 'Unworn items, returns on us.',
+    care: 'We reply',
+    careText: 'A question about size or an order.',
+    fit: 'The right fit',
+    fitText: 'The size guide is there for that.',
+    careTitle: 'Service',
+    brandTitle: 'The boutique',
+    newsTitle: 'The letter',
+    newsText: 'New arrivals and promotions, every so often.',
+    email: 'Email',
+    send: 'Subscribe',
+    sent: 'Saved (demo).',
+    about: 'CF Boutique brings together coats, dresses, knits and sets with a classy line, made to be worn for a long time.',
+    rights: `© ${new Date().getFullYear()} ${siteConfig.name}`,
+  },
+}[locale];
+
+const service = [
+  { label: locale === 'fr' ? 'Mon compte' : 'Account', href: '/account/login' },
+  { label: locale === 'fr' ? 'Questions fréquentes' : 'FAQs', href: '/pages/faq' },
+  { label: locale === 'fr' ? 'Contact' : 'Contact', href: '/pages/contact-us' },
+  { label: locale === 'fr' ? 'Livraison & retours' : 'Shipping & returns', href: '/pages/shipping-delivery' },
+  { label: locale === 'fr' ? 'Guide des tailles' : 'Size guide', href: '/pages/size-guide' },
+];
+const brand = [
+  { label: locale === 'fr' ? 'Nouveautés' : 'New in', href: '/collections/nouveautes' },
+  { label: locale === 'fr' ? 'Manteaux' : 'Coats', href: '/collections/manteaux' },
+  { label: locale === 'fr' ? 'Robes' : 'Dresses', href: '/collections/robes' },
+  { label: locale === 'fr' ? 'Promos' : 'Sale', href: '/collections/soldes' },
+];
+---
+
+<section class="trust" aria-label={locale === 'fr' ? 'Engagements' : 'Promises'}>
+  <ul class="contents">
+    <li>
+      <Truck size={22} stroke-width={1} aria-hidden="true" />
+      <p class="heading-6">{copy.ship}</p>
+      <p class="max-w-56 opacity-60">{copy.shipText}</p>
+    </li>
+    <li>
+      <RefreshCw size={22} stroke-width={1} aria-hidden="true" />
+      <p class="heading-6">{copy.returns}</p>
+      <p class="max-w-56 opacity-60">{copy.returnsText}</p>
+    </li>
+    <li>
+      <Mail size={22} stroke-width={1} aria-hidden="true" />
+      <p class="heading-6">{copy.care}</p>
+      <p class="max-w-56 opacity-60">
+        <a class="link-underline" href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a>
+      </p>
+    </li>
+    <li>
+      <Ruler size={22} stroke-width={1} aria-hidden="true" />
+      <p class="heading-6">{copy.fit}</p>
+      <p class="max-w-56 opacity-60">
+        <a class="link-underline" href={localizePath('/pages/size-guide', locale)}>{copy.fitText}</a>
+      </p>
+    </li>
+  </ul>
+</section>
+
+<footer class="site-footer">
+  <div class="container-site grid gap-10 py-12 md:grid-cols-4">
+    <div class="max-md:hidden">
+      <p class="subheading mb-4">{copy.careTitle}</p>
+      <ul class="grid gap-2">
+        {service.map((link) => (
+          <li><a class="link-faded" href={localizePath(link.href, locale)}>{link.label}</a></li>
+        ))}
+      </ul>
+    </div>
+    <div class="max-md:hidden">
+      <p class="subheading mb-4">{copy.brandTitle}</p>
+      <ul class="grid gap-2">
+        {brand.map((link) => (
+          <li><a class="link-faded" href={localizePath(link.href, locale)}>{link.label}</a></li>
+        ))}
+      </ul>
+    </div>
+    <div class="md:hidden">
+      <Accordion title={copy.careTitle}>
+        <ul class="grid gap-2">
+          {service.map((link) => (
+            <li><a href={localizePath(link.href, locale)}>{link.label}</a></li>
+          ))}
+        </ul>
+      </Accordion>
+      <Accordion title={copy.brandTitle}>
+        <ul class="grid gap-2">
+          {brand.map((link) => (
+            <li><a href={localizePath(link.href, locale)}>{link.label}</a></li>
+          ))}
+        </ul>
+      </Accordion>
+    </div>
+    <div class="md:col-span-2">
+      <p class="subheading mb-3">{copy.newsTitle}</p>
+      <p class="mb-4 max-w-md">{copy.newsText}</p>
+      <form class="footer-news max-w-md" data-newsletter data-sent={copy.sent}>
+        <label class="sr-only" for="footer-email">{copy.email}</label>
+        <input id="footer-email" class="input" type="email" name="email" required placeholder={copy.email} autocomplete="email" />
+        <button class="btn shrink-0" type="submit">{copy.send}</button>
+      </form>
+      <p class="mt-8 max-w-md text-base opacity-70">{copy.about}</p>
+    </div>
+  </div>
+  <div class="container-site flex flex-col items-center gap-4 border-t border-line py-5 md:flex-row md:justify-between">
+    <p>{copy.rights}</p>
+    <SocialLinks />
+  </div>
+</footer>
+
+<script>
+  import { showToast } from '@/scripts/ui/toast';
+
+  document.querySelector('[data-newsletter]')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!(form instanceof HTMLFormElement) || !form.checkValidity()) {
+      form instanceof HTMLFormElement && form.reportValidity();
+      return;
+    }
+    const message = form.dataset.sent;
+    form.reset();
+    showToast(message || 'OK', { variant: 'success' });
+  });
+</script>

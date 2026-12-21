@@ -1,0 +1,473 @@
+---
+import ProductCard from '@/components/product/ProductCard.astro';
+import Dialog from '@/components/ui/Dialog.astro';
+import Accordion from '@/components/ui/Accordion.astro';
+import Breadcrumb from '@/components/ui/Breadcrumb.astro';
+import Button from '@/components/ui/Button.astro';
+import Carousel from '@/components/ui/Carousel.astro';
+import CarouselItem from '@/components/ui/CarouselItem.astro';
+import OptionPill from '@/components/ui/OptionPill.astro';
+import Price from '@/components/ui/Price.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteConfig } from '@/config/site';
+import type { Locale } from '@/i18n/config';
+import { formatDiscountPercent, formatMoney } from '@/lib/format';
+import { localizePath, t } from '@/i18n/utils';
+import { getCatalog } from '@/services/catalog';
+
+interface Props {
+  locale: Locale;
+  handle: string;
+}
+
+const { locale, handle } = Astro.props;
+const catalog = getCatalog();
+const product = catalog.getProduct(handle);
+if (!product) throw new Error(`Produit inconnu : ${handle}`);
+const primaryHandle =
+  product.collections.find((item) => !['soldes', 'nouveautes'].includes(item)) ?? product.collections[0];
+const collection = primaryHandle ? catalog.getCollection(primaryHandle) : undefined;
+const pricing = catalog.displayPrice(product);
+const selected = Math.max(0, product.variants.findIndex((variant) => variant.available));
+const anyAvailable = product.variants.some((variant) => variant.available);
+const siblings = (primaryHandle ? catalog.productsInCollection(primaryHandle) : []).filter(
+  (item) => item.handle !== product.handle,
+);
+const related =
+  siblings.length > 0
+    ? siblings.slice(0, 4)
+    : product.completeTheLook.map((item) => catalog.getProduct(item)).filter((item) => item != null);
+const pageUrl = new URL(Astro.url.pathname, Astro.site);
+const offer = product.variants[selected];
+const shipping = formatMoney(siteConfig.freeShippingThreshold, locale);
+const discount =
+  pricing.compareAtPrice && pricing.compareAtPrice > pricing.price
+    ? formatDiscountPercent(pricing.price, pricing.compareAtPrice)
+    : 0;
+const lengthMatch = product.description[locale].match(/(\d+)\s*cm/i);
+const lengthLabel = lengthMatch?.[1] ? `${lengthMatch[1]} cm` : null;
+const fr = locale === 'fr';
+const recentCards = catalog.listProducts().map((item) => ({
+  handle: item.handle,
+  title: item.title[locale],
+  image: item.images[0] ?? '',
+  href: localizePath(`/products/${item.handle}`, locale),
+  price: formatMoney(catalog.displayPrice(item).price, locale),
+}));
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: product.title[locale],
+  description: product.description[locale],
+  image: product.images[0] ? new URL(product.images[0], Astro.site).href : undefined,
+  sku: offer?.sku,
+  offers: {
+    '@type': 'Offer',
+    url: pageUrl.href,
+    priceCurrency: 'DZD',
+    price: String(pricing.price),
+    availability: anyAvailable ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+  },
+};
+---
+
+<BaseLayout locale={locale} title={product.title[locale]} description={product.description[locale]} type="product">
+  <article class="pdp">
+    <div class="pdp__media">
+      <div class="pdp__track md:hidden" data-pdp-track>
+        {
+          product.images.map((src, index) => (
+            <div class="pdp__slide">
+              <img src={src} alt={index === 0 ? product.title[locale] : ''} />
+              <button type="button" class="pdp__zoom" data-zoom={src} aria-label={fr ? 'Agrandir' : 'Zoom'}>+</button>
+            </div>
+          ))
+        }
+      </div>
+      <div class="pdp-dots md:hidden" data-pdp-dots>
+        {
+          product.images.map((_, index) => (
+            <button type="button" data-pdp-dot={index} aria-current={index === 0 ? 'true' : 'false'} aria-label={`${index + 1}`} />
+          ))
+        }
+      </div>
+      <div class="pdp__grid">
+        {
+          product.images.map((src, index) => (
+            <div class="pdp__cell">
+              <img src={src} alt={index === 0 ? product.title[locale] : ''} />
+              <button type="button" class="pdp__zoom" data-zoom={src} aria-label={fr ? 'Agrandir' : 'Zoom'}>+</button>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="pdp__info">
+      <Breadcrumb
+        class="mb-4"
+        items={[
+          { label: t(locale, 'breadcrumb.home'), href: localizePath('/', locale) },
+          ...(collection
+            ? [{ label: collection.title[locale], href: localizePath(`/collections/${collection.handle}`, locale) }]
+            : []),
+          { label: product.title[locale] },
+        ]}
+      />
+      <h1 class="pdp__title">{product.title[locale]}</h1>
+      <div class="mt-3">
+        <Price amount={pricing.price} compareAtAmount={pricing.compareAtPrice} size="md" />
+      </div>
+      <p class="mt-2 text-xs opacity-60">
+        {
+          fr
+            ? `Taxes incluses · Livraison offerte dès ${shipping}`
+            : `Taxes included · Free shipping from ${shipping}`
+        }
+      </p>
+      {discount > 0 && <p class="badge badge--sale mt-3">{fr ? `-${discount} %` : `Save ${discount}%`}</p>}
+
+      <form class="mt-6" data-product-form data-checkout={localizePath('/checkout', locale)}>
+        <div class="pdp__option">
+          <p>
+            {fr ? 'Taille' : 'Size'} : <strong data-size-label>{product.variants[selected]?.size}</strong>
+          </p>
+          <button type="button" class="link-underline text-xs uppercase" data-dialog-open="pdp-size" aria-haspopup="dialog">
+            {fr ? 'Guide des tailles' : 'Size chart'}
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          {
+            product.variants.map((variant, index) => (
+              <OptionPill
+                name="variant"
+                value={variant.id}
+                label={variant.size}
+                unavailable={!variant.available}
+                checked={index === selected}
+                data-available={String(variant.available)}
+                data-inventory={variant.inventory}
+                data-size={variant.size}
+              />
+            ))
+          }
+        </div>
+
+        {
+          lengthLabel && (
+            <div class="mt-5">
+              <p class="pdp__option">
+                <span>{fr ? 'Longueur' : 'Length'} : <strong>{lengthLabel}</strong></span>
+              </p>
+              <span class="pill">
+                <input class="sr-only" type="radio" checked />
+                <span class="pill__label">{lengthLabel}</span>
+              </span>
+            </div>
+          )
+        }
+
+        <div class="mt-6 grid gap-2">
+          <Button type="submit" shape="pill" full disabled={!anyAvailable} data-add marquee={false}>
+            {anyAvailable ? (fr ? 'Ajouter au sac' : 'Add to bag') : t(locale, 'product.soldOut')}
+          </Button>
+          <Button type="button" variant="outline" shape="pill" full data-buy disabled={!anyAvailable}>
+            {fr ? 'Acheter maintenant' : 'Buy now'}
+          </Button>
+        </div>
+        <p class:list={['pdp__stock', { 'is-out': !anyAvailable }]} data-stock>
+          <i></i>
+          <span data-stock-text>
+            {anyAvailable ? (fr ? 'En stock' : 'In stock') : t(locale, 'product.soldOut')}
+          </span>
+        </p>
+      </form>
+
+      <div class="mt-8">
+        <Accordion title={fr ? 'Description' : 'Description'} open>
+          <p>{product.description[locale]}</p>
+        </Accordion>
+        <Accordion title={fr ? 'Coupe' : 'Fit'}>
+          <p>
+            {
+              fr
+                ? 'Coupe ample. En cas de doute entre deux tailles, prenez la plus petite.'
+                : 'A relaxed cut. Between two sizes, take the smaller one.'
+            }
+          </p>
+        </Accordion>
+        <Accordion title={fr ? 'Matière et entretien' : 'Fabric & care'}>
+          <p>{fr ? 'Lavage délicat à froid. Séchage à plat.' : 'Gentle cold wash. Dry flat.'}</p>
+        </Accordion>
+        <Accordion title={fr ? 'Livraison et retours' : 'Shipping & returns'}>
+          <p>
+            {
+              fr
+                ? `Livraison offerte dès ${shipping}. Retours sous 30 jours si la pièce n’a pas été portée.`
+                : `Free shipping from ${shipping}. Returns within 30 days if unworn.`
+            }
+          </p>
+        </Accordion>
+      </div>
+
+      {
+        related.length > 0 && (
+          <section class="mt-10" aria-labelledby="look-heading">
+            <h2 id="look-heading" class="heading-6">{fr ? 'Compléter le look' : 'Complete the look'}</h2>
+            {related.slice(0, 2).map((item) => {
+              const variant = item.variants.find((entry) => entry.available) ?? item.variants[0];
+              const itemPrice = catalog.displayPrice(item);
+              return (
+                <article class="pdp-look">
+                  <a href={localizePath(`/products/${item.handle}`, locale)}>
+                    <img src={item.images[0]} alt="" />
+                  </a>
+                  <div>
+                    <p class="text-xs uppercase opacity-60">{fr ? 'À associer' : 'Style with'}</p>
+                    <a class="mt-1 block font-serif text-lg leading-tight" href={localizePath(`/products/${item.handle}`, locale)}>
+                      {item.title[locale]}
+                    </a>
+                    <div class="mt-2">
+                      <Price amount={itemPrice.price} compareAtAmount={itemPrice.compareAtPrice} size="sm" />
+                    </div>
+                    {variant && (
+                      <button type="button" class="btn btn--pill btn--sm mt-3" data-add-variant={variant.id}>
+                        {fr ? 'Ajouter' : 'Add to bag'}
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        )
+      }
+    </div>
+  </article>
+
+  <section class="container-site py-12" aria-labelledby="reviews-heading">
+    <h2 id="reviews-heading" class="heading-5">{fr ? 'Avis' : 'Reviews'}</h2>
+    <p class="mt-2 text-xs opacity-60">{fr ? 'Exemples de présentation, pas des avis clients.' : 'Layout samples, not customer reviews.'}</p>
+    <div class="mt-6 grid gap-6 border-t border-line pt-6 md:grid-cols-2">
+      <article>
+        <p>★★★★★</p>
+        <p class="mt-2 font-medium">{fr ? 'Coupe juste' : 'True to size'}</p>
+        <p class="mt-1">{fr ? 'Le tombé est fluide et la longueur annoncée est exacte.' : 'The drape is fluid and the stated length is accurate.'}</p>
+      </article>
+      <article>
+        <p>★★★★☆</p>
+        <p class="mt-2 font-medium">{fr ? 'Belle matière' : 'Lovely fabric'}</p>
+        <p class="mt-1">{fr ? 'Douce et couvrante, facile à porter au quotidien.' : 'Soft and covering, easy to wear every day.'}</p>
+      </article>
+    </div>
+  </section>
+
+  {
+    related.length > 0 && (
+      <section class="pb-12" aria-labelledby="more-heading">
+        <h2 id="more-heading" class="heading-5 container-site mb-6">{fr ? 'Dans le même esprit' : 'More like this'}</h2>
+        <Carousel label={fr ? 'Suggestions' : 'Suggestions'} perView={{ base: 2.15, sm: 3, md: 4 }} gap="1px" arrowTop="38%">
+          {related.map((item) => (
+            <CarouselItem>
+              <ProductCard product={item} locale={locale} />
+            </CarouselItem>
+          ))}
+        </Carousel>
+      </section>
+    )
+  }
+
+  <section class="pb-16" data-recent hidden>
+    <h2 class="heading-5 container-site mb-6">{fr ? 'Vus récemment' : 'Recently viewed'}</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4" data-recent-list></div>
+  </section>
+
+  <div class="pdp-sticky" data-pdp-sticky>
+    <img src={product.images[0]} alt="" />
+    <div class="min-w-0 flex-1">
+      <p class="card-title truncate">{product.title[locale]}</p>
+      <p class="mt-1 text-xs" data-sticky-meta>{product.variants[selected]?.size}</p>
+    </div>
+    <button type="button" class="btn btn--pill btn--sm" data-sticky-add disabled={!anyAvailable}>
+      {fr ? 'Ajouter' : 'Add'}
+    </button>
+  </div>
+
+  <dialog class="pdp-zoom" data-pdp-zoom>
+    <div class="pdp-zoom__bar">
+      <button type="button" class="icon-btn" data-zoom-prev aria-label={t(locale, 'ui.previous')}>‹</button>
+      <button type="button" class="icon-btn" data-zoom-close aria-label={t(locale, 'ui.close')}>✕</button>
+      <button type="button" class="icon-btn" data-zoom-next aria-label={t(locale, 'ui.next')}>›</button>
+    </div>
+    <img alt="" data-zoom-img />
+  </dialog>
+
+  <Dialog id="pdp-size" title={fr ? 'Guide des tailles' : 'Size chart'}>
+    <div class="p-gutter">
+      <table class="w-full border-collapse text-sm">
+        <thead>
+          <tr>
+            {(fr ? ['Taille', 'Poitrine', 'Taille', 'Hanches'] : ['Size', 'Bust', 'Waist', 'Hips']).map((head) => (
+              <th class="border border-line px-3 py-2 text-left font-medium">{head}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {[
+            ['36', '82', '64', '90'],
+            ['38', '86', '68', '94'],
+            ['40', '90', '72', '98'],
+            ['42', '96', '78', '104'],
+            ['44', '102', '84', '110'],
+          ].map((row) => (
+            <tr>
+              {row.map((cell) => <td class="border border-line px-3 py-2">{cell}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="mt-4 text-xs opacity-60">{fr ? 'Mesures du corps en centimètres.' : 'Body measurements in centimetres.'}</p>
+    </div>
+  </Dialog>
+
+  <script type="application/json" id="pdp-recent-data" set:html={JSON.stringify(recentCards)} />
+  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+</BaseLayout>
+
+<script>
+  import { localeFromLanguage, t } from '@/i18n/utils';
+  import { add } from '@/scripts/cart/store';
+  import { showToast } from '@/scripts/ui/toast';
+
+  const form = document.querySelector<HTMLFormElement>('[data-product-form]');
+  const submit = form?.querySelector<HTMLButtonElement>('[data-add]');
+  const stock = form?.querySelector<HTMLElement>('[data-stock]');
+  const stockText = form?.querySelector<HTMLElement>('[data-stock-text]');
+  const sizeLabel = form?.querySelector<HTMLElement>('[data-size-label]');
+  const sticky = document.querySelector<HTMLElement>('[data-pdp-sticky]');
+  const stickyMeta = sticky?.querySelector<HTMLElement>('[data-sticky-meta]');
+  const stickyAdd = sticky?.querySelector<HTMLButtonElement>('[data-sticky-add]');
+  const images = [...document.querySelectorAll<HTMLButtonElement>('[data-zoom]')].map((button) => button.dataset.zoom ?? '');
+  const uniqueImages = [...new Set(images.filter(Boolean))];
+
+  function selected(): HTMLInputElement | null {
+    return form?.querySelector<HTMLInputElement>('input[name="variant"]:checked') ?? null;
+  }
+
+  function sync(): void {
+    const variant = selected();
+    if (!variant || !submit) return;
+    const available = variant.dataset.available === 'true';
+    const inventory = Number(variant.dataset.inventory ?? 0);
+    const locale = localeFromLanguage(document.documentElement.lang);
+    submit.disabled = !available;
+    const label = submit.querySelector('.btn__label');
+    if (label) label.textContent = available ? (locale === 'fr' ? 'Ajouter au sac' : 'Add to bag') : t(locale, 'product.soldOut');
+    if (sizeLabel && variant.dataset.size) sizeLabel.textContent = variant.dataset.size;
+    if (stickyMeta && variant.dataset.size) stickyMeta.textContent = variant.dataset.size;
+    if (stickyAdd) stickyAdd.disabled = !available;
+    if (stock && stockText) {
+      stock.classList.toggle('is-low', available && inventory > 0 && inventory <= 3);
+      stock.classList.toggle('is-out', !available);
+      stockText.textContent = !available
+        ? t(locale, 'product.soldOut')
+        : inventory <= 3
+          ? t(locale, 'product.lowStock', { count: inventory })
+          : locale === 'fr'
+            ? 'En stock'
+            : 'In stock';
+    }
+  }
+
+  function addSelected(thenCheckout = false): void {
+    const variant = selected();
+    if (!variant || variant.dataset.available !== 'true') return;
+    const result = add(variant.value, 1);
+    const locale = localeFromLanguage(document.documentElement.lang);
+    if (result.status === 'missing') showToast(t(locale, 'cart.unavailable'), { variant: 'error' });
+    else if (result.status === 'stock') showToast(t(locale, 'cart.max'));
+    if (result.added > 0 && thenCheckout && form?.dataset.checkout) window.location.assign(form.dataset.checkout);
+    else if (result.added > 0) document.dispatchEvent(new CustomEvent('cart:open'));
+  }
+
+  form?.addEventListener('change', sync);
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    addSelected(false);
+  });
+  form?.querySelector('[data-buy]')?.addEventListener('click', () => addSelected(true));
+  stickyAdd?.addEventListener('click', () => addSelected(false));
+
+  if (submit && sticky) {
+    const observer = new IntersectionObserver(([entry]) => {
+      sticky.classList.toggle('is-on', entry ? !entry.isIntersecting : false);
+    });
+    observer.observe(submit);
+  }
+
+  const track = document.querySelector<HTMLElement>('[data-pdp-track]');
+  const dots = [...document.querySelectorAll<HTMLButtonElement>('[data-pdp-dot]')];
+  const markDot = (index: number) => {
+    dots.forEach((dot, dotIndex) => dot.setAttribute('aria-current', String(dotIndex === index)));
+  };
+  track?.addEventListener('scroll', () => {
+    const slides = [...track.children] as HTMLElement[];
+    const index = slides.reduce(
+      (best, slide, slideIndex) =>
+        Math.abs(slide.offsetLeft - track.scrollLeft) < Math.abs((slides[best]?.offsetLeft ?? 0) - track.scrollLeft) ? slideIndex : best,
+      0,
+    );
+    markDot(index);
+  }, { passive: true });
+  dots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      const index = Number(dot.dataset.pdpDot);
+      const slide = track?.children[index];
+      if (slide instanceof HTMLElement) track?.scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
+    });
+  });
+
+  const zoom = document.querySelector<HTMLDialogElement>('[data-pdp-zoom]');
+  const zoomImg = zoom?.querySelector<HTMLImageElement>('[data-zoom-img]');
+  let zoomIndex = 0;
+  const showZoom = (index: number) => {
+    if (!zoom || !zoomImg || uniqueImages.length === 0) return;
+    zoomIndex = (index + uniqueImages.length) % uniqueImages.length;
+    zoomImg.classList.remove('is-zoomed');
+    zoomImg.src = uniqueImages[zoomIndex] ?? '';
+    if (!zoom.open) zoom.showModal();
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((button) => {
+    button.addEventListener('click', () => showZoom(uniqueImages.indexOf(button.dataset.zoom ?? '')));
+  });
+  zoom?.querySelector('[data-zoom-close]')?.addEventListener('click', () => zoom.close());
+  zoom?.querySelector('[data-zoom-prev]')?.addEventListener('click', () => showZoom(zoomIndex - 1));
+  zoom?.querySelector('[data-zoom-next]')?.addEventListener('click', () => showZoom(zoomIndex + 1));
+  zoomImg?.addEventListener('click', () => zoomImg.classList.toggle('is-zoomed'));
+  zoom?.addEventListener('click', (event) => {
+    if (event.target === zoom) zoom.close();
+  });
+
+  const recentRoot = document.querySelector<HTMLElement>('[data-recent]');
+  const recentList = recentRoot?.querySelector<HTMLElement>('[data-recent-list]');
+  const data = document.getElementById('pdp-recent-data');
+  if (recentRoot && recentList && data?.textContent) {
+    const cards = JSON.parse(data.textContent) as { handle: string; title: string; image: string; href: string; price: string }[];
+    const key = 'cf-recent';
+    const current = location.pathname.split('/').pop() ?? '';
+    const stored = (JSON.parse(localStorage.getItem(key) ?? '[]') as string[]).filter((item) => item !== current);
+    const visible = stored.map((item) => cards.find((card) => card.handle === item)).filter((card) => card != null).slice(0, 4);
+    if (visible.length > 0) {
+      recentRoot.hidden = false;
+      recentList.innerHTML = visible
+        .map(
+          (card) =>
+            `<a class="product-card border-e border-b border-line" href="${card.href}"><span class="product-card__media"><img src="${card.image}" alt=""></span><span class="product-card__body"><span class="card-title">${card.title}</span><span class="price text-xs">${card.price}</span></span></a>`,
+        )
+        .join('');
+    }
+    localStorage.setItem(key, JSON.stringify([current, ...stored].slice(0, 8)));
+  }
+
+  sync();
+</script>

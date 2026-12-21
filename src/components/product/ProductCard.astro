@@ -1,0 +1,15 @@
+---
+import type { Locale } from '@/i18n/config';
+import { productCardHtml } from '@/lib/product-card';
+import type { Product } from '@/types/catalog';
+
+interface Props {
+  product: Product;
+  locale: Locale;
+  layout?: 'default' | 'grid';
+}
+
+const { product, locale, layout = 'default' } = Astro.props;
+---
+
+<Fragment set:html={productCardHtml(product, locale, { layout })} />

@@ -1,0 +1,73 @@
+---
+import { ChevronRight } from '@lucide/astro';
+import { mainNavigation } from '@/config/navigation';
+import type { Locale } from '@/i18n/config';
+import { localizePath, stripLocale } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const current = stripLocale(Astro.url.pathname);
+
+function isCurrent(href: string): boolean {
+  return current === href.split('?')[0];
+}
+---
+
+<nav class="desktop-nav max-md:hidden" data-desktop-nav aria-label={locale === 'fr' ? 'Principale' : 'Main'}>
+  {mainNavigation.map((entry) => (
+    <div class="nav-item">
+      <a
+        class:list={['nav-root-link link-animated', { 'text-sale': entry.highlight }]}
+        href={localizePath(entry.href, locale)}
+        aria-current={isCurrent(entry.href) ? 'page' : undefined}
+        aria-haspopup={entry.groups ? 'true' : undefined}
+        aria-expanded={entry.groups ? 'false' : undefined}
+      >
+        {entry.label[locale]}
+      </a>
+      {entry.groups && (
+        <div class="nav-panel" hidden>
+          {entry.groups.map((group) => (
+            <div class="nav-group">
+              {group.title && <p class="nav-group__title subheading">{group.title[locale]}</p>}
+              <ul>
+                {group.items.map((item, index) => (
+                  <li class="nav-entry">
+                    <a class="nav-sublink" href={localizePath(item.href, locale)} style={`--i:${index}`}>
+                      {item.label[locale]}
+                      {item.children && <ChevronRight size={14} stroke-width={1} aria-hidden="true" />}
+                    </a>
+                    {item.children && (
+                      <div class="nav-panel nav-panel--sub" hidden>
+                        <ul>
+                          {item.children.map((child, childIndex) => (
+                            <li>
+                              <a
+                                class="nav-sublink"
+                                href={localizePath(child.href, locale)}
+                                style={`--i:${childIndex}`}
+                              >
+                                {child.label[locale]}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  ))}
+</nav>
+
+<script>
+  import '@/scripts/layout/desktop-nav';
+</script>

@@ -1,0 +1,15 @@
+---
+import ProductView from '@/views/ProductView.astro';
+import { getCatalog } from '@/services/catalog';
+
+export function getStaticPaths() {
+  return getCatalog()
+    .listProducts()
+    .map((product) => ({ params: { handle: product.handle } }));
+}
+
+const handle = Astro.params.handle;
+if (!handle) throw new Error('Missing handle');
+---
+
+<ProductView locale="en" handle={handle} />

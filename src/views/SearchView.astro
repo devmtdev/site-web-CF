@@ -1,0 +1,47 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { popularSearches } from '@/config/search';
+import type { Locale } from '@/i18n/config';
+import { localizePath, t } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const action = localizePath('/search', locale);
+---
+
+<BaseLayout locale={locale} title={t(locale, 'search.title')} noindex>
+  <div class="container-site py-10 md:py-14" data-search-page>
+    <h1 class="heading-4" data-search-heading>
+      {t(locale, 'search.title')}
+    </h1>
+    <form class="mt-6 border-b border-line" action={action} method="get" role="search">
+      <label class="sr-only" for="search-page-input">
+        {t(locale, 'nav.search')}
+      </label>
+      <input
+        id="search-page-input"
+        class="search-input py-3"
+        type="search"
+        name="q"
+        placeholder={t(locale, 'search.placeholder')}
+        autocomplete="off"
+      />
+    </form>
+    <div class="mt-8" data-search-idle>
+      <p class="subheading opacity-50">{t(locale, 'search.prompt')}</p>
+      <ul class="mt-4 flex flex-wrap gap-2">
+        {popularSearches[locale].map((term) => (
+          <li>
+            <a class="search-chip" href={`${action}?q=${encodeURIComponent(term)}`}>
+              {term}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="mt-6" data-search-active hidden></div>
+  </div>
+</BaseLayout>

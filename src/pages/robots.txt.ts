@@ -8,6 +8,7 @@ export const GET: APIRoute = ({ site }) => {
     'Disallow: /cart',
     'Disallow: /checkout',
     'Disallow: /account',
+    'Disallow: /search',
     '',
     `Sitemap: ${sitemap}`,
   ].join('\n');

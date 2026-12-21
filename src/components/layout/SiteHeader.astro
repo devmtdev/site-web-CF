@@ -1,0 +1,116 @@
+---
+import { Search, ShoppingBag, User } from '@lucide/astro';
+import AnnouncementBar from '@/components/layout/AnnouncementBar.astro';
+import CartDrawer from '@/components/layout/CartDrawer.astro';
+import DesktopNav from '@/components/layout/DesktopNav.astro';
+import MobileMenu from '@/components/layout/MobileMenu.astro';
+import SearchDrawer from '@/components/layout/SearchDrawer.astro';
+import IconButton from '@/components/ui/IconButton.astro';
+import { siteConfig } from '@/config/site';
+import type { Locale } from '@/i18n/config';
+import { localizePath, stripLocale, t } from '@/i18n/utils';
+
+interface Props {
+  locale: Locale;
+  mode?: 'solid' | 'transparent';
+}
+
+const { locale, mode = 'solid' } = Astro.props;
+const path = stripLocale(Astro.url.pathname);
+---
+
+<div class:list={['site-header', { 'is-solid': mode === 'solid' }]} data-site-header data-mode={mode}>
+  <AnnouncementBar locale={locale} />
+  <header class="header__bar">
+    <div class="header__start">
+      <button
+        type="button"
+        class="icon-btn md:hidden"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <span class="burger" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </span>
+        <span class="sr-only" data-menu-label>
+          {t(locale, 'nav.openMenu')}
+        </span>
+      </button>
+      <IconButton
+        label={t(locale, 'nav.search')}
+        class="md:hidden"
+        data-dialog-open="search-drawer"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+      >
+        <Search size={20} stroke-width={1} aria-hidden="true" />
+      </IconButton>
+      <DesktopNav locale={locale} />
+    </div>
+    <a class="header__logo" href={localizePath('/', locale)} aria-label={siteConfig.name}>
+      <img src="/images/logo.svg" alt="" width="168" height="180" />
+    </a>
+    <div class="header__end">
+      <nav
+        class="me-1 hidden items-center gap-2 px-2 text-xs uppercase md:flex"
+        aria-label={t(locale, 'nav.language')}
+      >
+        <a
+          class="link-faded"
+          href={localizePath(path, 'fr')}
+          aria-current={locale === 'fr' ? 'true' : undefined}
+        >
+          FR
+        </a>
+        <span aria-hidden="true" class="opacity-30">
+          /
+        </span>
+        <a
+          class="link-faded"
+          href={localizePath(path, 'en')}
+          aria-current={locale === 'en' ? 'true' : undefined}
+        >
+          EN
+        </a>
+      </nav>
+      <IconButton
+        label={t(locale, 'nav.account')}
+        href={localizePath('/account/login', locale)}
+        class="max-md:hidden"
+      >
+        <User size={20} stroke-width={1} aria-hidden="true" />
+      </IconButton>
+      <IconButton
+        label={t(locale, 'nav.search')}
+        class="max-md:hidden"
+        data-dialog-open="search-drawer"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+      >
+        <Search size={20} stroke-width={1} aria-hidden="true" />
+      </IconButton>
+      <IconButton
+        label={t(locale, 'nav.cartLabel', { count: 0 })}
+        class="relative"
+        data-cart-button
+        data-dialog-open="cart-drawer"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+      >
+        <ShoppingBag size={20} stroke-width={1} aria-hidden="true" />
+        <span class="cart-count hidden" data-cart-count>
+          0
+        </span>
+      </IconButton>
+    </div>
+  </header>
+  <MobileMenu locale={locale} />
+</div>
+<SearchDrawer locale={locale} />
+<CartDrawer locale={locale} />
+
+<script>
+  import '@/scripts/layout/header';
+</script>

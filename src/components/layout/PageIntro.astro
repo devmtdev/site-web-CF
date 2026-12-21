@@ -1,0 +1,19 @@
+---
+import Breadcrumb, { type BreadcrumbItem } from '@/components/ui/Breadcrumb.astro';
+
+interface Props {
+  title: string;
+  lede?: string;
+  items: BreadcrumbItem[];
+}
+
+const { title, lede, items } = Astro.props;
+---
+
+<header class="border-b border-line">
+  <div class="container-site py-10 md:py-14">
+    <Breadcrumb items={items} />
+    <h1 class="heading-4 mt-5">{title}</h1>
+    {lede && <p class="mt-3 max-w-2xl text-base">{lede}</p>}
+  </div>
+</header>

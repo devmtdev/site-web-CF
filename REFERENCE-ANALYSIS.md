@@ -566,7 +566,17 @@ Chaque route existe en français (sans préfixe) et en anglais (préfixe `/en`) 
   - [x] `prefers-reduced-motion` respecté (CSS + scripts)
   - [x] Page de recette interactive `/styleguide` (non indexée, hors sitemap)
   - [x] Vérifié dans le navigateur : drawers/modale, onglets au clavier, accordéons, quantité, toasts, validation de formulaire, carrousel, texte défilant, mouvement réduit, rendu 1440px et 390px sans débordement horizontal
-- [ ] Phase 4 — Header, menus, navigation mobile, recherche, panier (drawers)
+- [x] **Phase 4** — Header, menus, navigation mobile, recherche, panier (drawers)
+  - [x] Catalogue de démonstration (25 produits, 9 collections) derrière `CatalogService` (`Mock` actif, `Api` prêt mais sans requête) ; les composants n'importent pas les données
+  - [x] Barre d'annonce : 4 messages, flèches, autoplay 5 s, pause au survol/focus, swipe, animations relevées
+  - [x] Header sticky : logo centré, navigation configurée, FR/EN, compte, recherche, panier avec compteur ; transparent sur l'accueil (texte clair) puis solide au scroll, au survol et menu ouvert
+  - [x] Menus desktop en cascade (survol, clavier, Échap, 3ᵉ niveau) ; menu mobile sous le header (sous-panneaux, retour, liens utiles, réseaux)
+  - [x] Recherche : tiroir avec suggestions instantanées, onglets produits/collections, et page `/search`
+  - [x] Panier : tiroir + page, LocalStorage, quantités bornées par le stock, livraison offerte avec barre, boîte cadeau, mot manuscrit, « Compléter le look »
+  - [x] Fiches et collections minimales pour que chaque lien du menu aboutisse quelque part (filtre `?tag=` déjà actif ; filtres complets en phase 6, fiche complète en phase 7)
+  - [x] Pages de destination du menu : compte démo, contact, FAQ, livraison, guide des tailles, paiement démo
+  - [x] Vérifié dans le navigateur (desktop et 390 px) : header, menus, recherche, ajout au panier, stock max, persistance, filtre de collection
+
 - [ ] Phase 5 — Page d'accueil complète
 - [ ] Phase 6 — Collections avec filtres et tri fonctionnels
 - [ ] Phase 7 — Fiches produits (variantes, galerie, zoom, avis)

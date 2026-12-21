@@ -1,0 +1,247 @@
+---
+import { SlidersHorizontal } from '@lucide/astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import Accordion from '@/components/ui/Accordion.astro';
+import Button from '@/components/ui/Button.astro';
+import Checkbox from '@/components/ui/Checkbox.astro';
+import Dialog from '@/components/ui/Dialog.astro';
+import Switch from '@/components/ui/Switch.astro';
+import { mainNavigation } from '@/config/navigation';
+import { tagLabels } from '@/data/collections';
+import type { Locale } from '@/i18n/config';
+import { formatCount } from '@/lib/format';
+import { localizePath, t } from '@/i18n/utils';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCatalog } from '@/services/catalog';
+
+interface Props {
+  locale: Locale;
+  handle: string;
+}
+
+const { locale, handle } = Astro.props;
+const catalog = getCatalog();
+const collection = catalog.getCollection(handle);
+if (!collection) throw new Error(`Collection inconnue : ${handle}`);
+const items = catalog.productsInCollection(handle);
+const params = Astro.url.searchParams;
+const selectedTags = new Set((params.get('tag') ?? '').split(',').filter(Boolean));
+const selectedSizes = new Set((params.get('size') ?? '').split(',').filter(Boolean));
+const selectedSort = params.get('sort') ?? 'featured';
+const stockOnly = params.get('stock') === '1';
+
+const tagCounts = new Map<string, number>();
+const sizeCounts = new Map<string, number>();
+for (const product of items) {
+  for (const tag of product.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  for (const variant of product.variants) {
+    if (!variant.available) continue;
+    sizeCounts.set(variant.size, (sizeCounts.get(variant.size) ?? 0) + 1);
+  }
+}
+const tags = [...tagCounts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+const sizes = [...sizeCounts.keys()].sort((a, b) => Number(a) - Number(b));
+
+const pills = collectionPills(handle, locale, selectedTags);
+const quick = items.map((product) => {
+  const { price, compareAtPrice } = catalog.displayPrice(product);
+  return {
+    handle: product.handle,
+    title: product.title[locale],
+    price,
+    compareAt: compareAtPrice,
+    image: product.images[0] ?? '',
+    variants: product.variants.map((variant) => ({
+      id: variant.id,
+      size: variant.size,
+      available: variant.available,
+    })),
+  };
+});
+
+const sorts = [
+  { value: 'featured', label: t(locale, 'collection.featured') },
+  { value: 'title-asc', label: t(locale, 'collection.alphaAsc') },
+  { value: 'title-desc', label: t(locale, 'collection.alphaDesc') },
+  { value: 'price-asc', label: t(locale, 'collection.priceAsc') },
+  { value: 'price-desc', label: t(locale, 'collection.priceDesc') },
+];
+
+function collectionPills(current: string, lang: Locale, tagsSelected: Set<string>) {
+  const path = `/collections/${current}`;
+  for (const entry of mainNavigation) {
+    const links = entry.groups?.flatMap((group) => group.items) ?? [];
+    const related = links.filter((item) => item.href.startsWith('/collections/'));
+    const paths = new Set(related.map((item) => item.href.split('?')[0]));
+    if (!paths.has(path) || related.length < 2) continue;
+    return related.map((item) => {
+      const [itemPath, query] = item.href.split('?');
+      const tag = new URLSearchParams(query ?? '').get('tag');
+      const samePage = itemPath === path;
+      const active = samePage && (tag == null ? tagsSelected.size === 0 : tagsSelected.size === 1 && tagsSelected.has(tag));
+      return {
+        label: item.label[lang],
+        href: localizePath(item.href, lang),
+        active,
+        tag: samePage ? (tag ?? '') : null,
+      };
+    });
+  }
+  return [];
+}
+---
+
+<BaseLayout locale={locale} title={collection.title[locale]} description={collection.description[locale]}>
+  <header class="collection-banner">
+    <h1>{collection.title[locale]}</h1>
+    <p>{collection.description[locale]}</p>
+    {
+      pills.length > 0 && (
+        <div class="collection-pills scrollbar-none">
+          {pills.map((pill) => (
+            <a
+              class:list={['collection-pill', { 'is-active': pill.active }]}
+              href={pill.href}
+              data-pill-tag={pill.tag ?? undefined}
+              aria-current={pill.active ? 'page' : undefined}
+            >
+              {pill.label}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </header>
+
+  <div class="collection-toolbar" data-collection-toolbar>
+    <button type="button" class="collection-filter collection-filter--start" data-dialog-open="collection-filters">
+      <SlidersHorizontal size={16} stroke-width={1} aria-hidden="true" />
+      <span>{t(locale, 'collection.filter')}</span>
+      <span data-filter-count>({formatCount(items.length, locale).split(' ')[0]})</span>
+    </button>
+    <p class="collection-count" data-collection-count>{formatCount(items.length, locale)}</p>
+    <div class="collection-actions">
+      <div class="collection-density" role="radiogroup" aria-label={t(locale, 'collection.density')}>
+        <button type="button" role="radio" aria-checked="true" data-density="comfy" aria-label={t(locale, 'collection.gridComfy')}>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <rect x="1" y="1" width="6" height="6"></rect>
+            <rect x="9" y="1" width="6" height="6"></rect>
+            <rect x="1" y="9" width="6" height="6"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+          </svg>
+        </button>
+        <button type="button" role="radio" aria-checked="false" data-density="compact" aria-label={t(locale, 'collection.gridCompact')}>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <rect x="1" y="1" width="4" height="6"></rect>
+            <rect x="6" y="1" width="4" height="6"></rect>
+            <rect x="11" y="1" width="4" height="6"></rect>
+            <rect x="1" y="9" width="4" height="6"></rect>
+            <rect x="6" y="9" width="4" height="6"></rect>
+            <rect x="11" y="9" width="4" height="6"></rect>
+          </svg>
+        </button>
+      </div>
+      <button type="button" class="collection-filter collection-filter--end" data-dialog-open="collection-filters">
+        <SlidersHorizontal size={16} stroke-width={1} aria-hidden="true" />
+        <span>{t(locale, 'collection.filter')}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="collection-active" data-active-filters hidden></div>
+
+  <ul class="collection-grid" data-collection-grid>
+    {
+      items.map((product, index) => {
+        const { price } = catalog.displayPrice(product);
+        const available = product.variants.some((variant) => variant.available);
+        const inSizes = product.variants.filter((variant) => variant.available).map((variant) => variant.size);
+        return (
+          <li
+            data-collection-item
+            data-index={index}
+            data-title={product.title[locale]}
+            data-price={price}
+            data-tags={product.tags.join(' ')}
+            data-sizes={inSizes.join(' ')}
+            data-stock={available ? '1' : '0'}
+          >
+            <ProductCard product={product} locale={locale} layout="grid" />
+          </li>
+        );
+      })
+    }
+  </ul>
+  <p class="collection-empty" data-collection-empty hidden>{t(locale, 'collection.empty')}</p>
+
+  <button type="button" class="collection-sticky" data-collection-sticky data-dialog-open="collection-filters">
+    <SlidersHorizontal size={16} stroke-width={1} aria-hidden="true" />
+    {t(locale, 'collection.filter')}
+  </button>
+
+  <Dialog id="collection-filters" title={t(locale, 'collection.filter')} placement="right" width="32rem">
+    <form id="collection-form" class="collection-facets" data-collection-form>
+      <Accordion title={t(locale, 'collection.sort')}>
+        <div class="collection-choices">
+          {
+            sorts.map((sort) => (
+              <label class="collection-choice">
+                <input type="radio" name="sort" value={sort.value} checked={selectedSort === sort.value} />
+                <span>{sort.label}</span>
+              </label>
+            ))
+          }
+        </div>
+      </Accordion>
+      <div class="collection-stock">
+        <Switch name="stock" value="1" label={t(locale, 'collection.inStock')} checked={stockOnly} />
+      </div>
+      {
+        sizes.length > 0 && (
+          <Accordion title={t(locale, 'collection.size')}>
+            <div class="collection-checks">
+              {sizes.map((size) => (
+                <Checkbox name="size" value={size} label={size} count={sizeCounts.get(size)} checked={selectedSizes.has(size)} />
+              ))}
+            </div>
+          </Accordion>
+        )
+      }
+      {
+        tags.length > 1 && (
+          <Accordion title={t(locale, 'collection.type')}>
+            <div class="collection-checks">
+              {tags.map(([tag, count]) => (
+                <Checkbox
+                  name="tag"
+                  value={tag}
+                  label={tagLabels[tag]?.[locale] ?? tag}
+                  count={count}
+                  checked={selectedTags.has(tag)}
+                />
+              ))}
+            </div>
+          </Accordion>
+        )
+      }
+    </form>
+    <div slot="footer" class="collection-apply">
+      <Button variant="outline" shape="pill" data-filter-clear>{t(locale, 'collection.clearAll')}</Button>
+      <Button type="submit" form="collection-form" shape="pill">{t(locale, 'collection.apply')}</Button>
+    </div>
+  </Dialog>
+
+  <Dialog id="quick-buy" title={collection.title[locale]} placement="center" mobileSheet width="28rem">
+    <div class="quick-buy" data-quick-body></div>
+    <Button slot="footer" full shape="pill" data-quick-add data-dialog-close data-add-variant="">
+      {t(locale, 'product.add')}
+    </Button>
+  </Dialog>
+
+  <script is:inline id="collection-tags" type="application/json" set:html={JSON.stringify(tagLabels)} />
+  <script is:inline id="collection-quick" type="application/json" set:html={JSON.stringify(quick)} />
+  <script>
+    import { bindCollection } from '@/scripts/collection/browse';
+    bindCollection();
+  </script>
+</BaseLayout>
